@@ -52,7 +52,7 @@
   <!-- SLIDE 2: Contributions -->
   <g class="s2">
     <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">TOTAL CONTRIBUTIONS</text>
-    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="68" font-weight="900" letter-spacing="-2">958</text>
+    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="68" font-weight="900" letter-spacing="-2">959</text>
     <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">contributions across <tspan font-weight="700" fill="#FFFFFF">331 active days</tspan> in the last year</text>
     <rect x="640" y="74" width="224" height="106" rx="12" fill="#052E16" fill-opacity="0.55" stroke="#4ADE80" stroke-opacity="0.3"/>
     <text x="664" y="108" fill="#86EFAC" font-family="ui-monospace, Consolas, monospace" font-size="11.5" letter-spacing="1.5">DAILY AVERAGE</text>
@@ -74,7 +74,7 @@
   <!-- SLIDE 4: Busiest Day -->
   <g class="s4">
     <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">BUSIEST DAY</text>
-    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="66" font-weight="900" letter-spacing="-2">54 commits</text>
+    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="66" font-weight="900" letter-spacing="-2">55 commits</text>
     <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">Peak output recorded on <tspan font-weight="700" fill="#FFFFFF">Dec 10</tspan></text>
     <text x="864" y="223" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">4 / 6</text>
   </g>
