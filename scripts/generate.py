@@ -283,6 +283,92 @@ def _esc(text: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+# 0. Top Multilingual Welcome Bar (Date/Day Left · 14-Lang Center · Time Right)
+# ---------------------------------------------------------------------------
+
+def render_welcome() -> str:
+    W, H = 900, 56
+    ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+    now_ist = dt.datetime.now(ist)
+    date_day_str = now_ist.strftime("%a · %b %d, %Y").upper()
+    time_str = now_ist.strftime("%I:%M %p IST").lstrip("0")
+
+    greetings = [
+        "Welcome",
+        "नमस्ते",
+        "Ciao",
+        "Bonjour",
+        "Hola",
+        "こんにちは",
+        "안녕하세요",
+        "Hallo",
+        "Olá",
+        "Merhaba",
+        "Привет",
+        "مرحبا",
+        "Salve",
+        "Sawubona",
+    ]
+    n = len(greetings)
+    slot = 2.5  # seconds per greeting
+    total_dur = n * slot  # 35s
+
+    styles = []
+    texts = []
+    for i, word in enumerate(greetings):
+        p_start = (i / n) * 100
+        p_in = p_start + (1.2 / total_dur) * 100
+        p_out = ((i + 1) / n) * 100 - (1.2 / total_dur) * 100
+        p_end = ((i + 1) / n) * 100
+        if i == 0:
+            kf = f"@keyframes g{i} {{ 0%,{p_out:.2f}%{{opacity:1;transform:translateY(0)}} {p_end:.2f}%,100%{{opacity:0;transform:translateY(-4px)}} }}"
+        else:
+            kf = (
+                f"@keyframes g{i} {{ 0%,{p_start:.2f}%{{opacity:0;transform:translateY(4px)}} "
+                f"{p_in:.2f}%,{p_out:.2f}%{{opacity:1;transform:translateY(0)}} "
+                f"{p_end:.2f}%,100%{{opacity:0;transform:translateY(-4px)}} }}"
+            )
+        styles.append(f".g{i} {{ opacity: 0; animation: g{i} {total_dur:.1f}s ease-in-out infinite; }}")
+        styles.append(kf)
+        texts.append(
+            f'<text x="{W / 2}" y="35" text-anchor="middle" class="g{i}" '
+            f'fill="url(#whiteGrad)" font-family="\'Georgia\', \'Palatino Linotype\', \'Book Antiqua\', \'Noto Sans Devanagari\', serif" '
+            f'font-size="22" font-style="italic" font-weight="600" letter-spacing="0.8">{_esc(word)}</text>'
+        )
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+  <style>
+    {"".join(styles)}
+  </style>
+  <defs>
+    <linearGradient id="welBg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0B0B0D"/>
+      <stop offset="50%" stop-color="#141418"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
+    </linearGradient>
+    <linearGradient id="whiteGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#E4E4E7"/>
+      <stop offset="100%" stop-color="#9CA3AF"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="{W}" height="{H}" rx="12" fill="url(#welBg)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
+
+  <!-- Left: Date & Day -->
+  <circle cx="26" cy="28" r="3.5" fill="#C8FF00"/>
+  <text x="38" y="32" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">{_esc(date_day_str)}</text>
+
+  <!-- Center: 14-Language Gradient Greeting -->
+  {"".join(texts)}
+
+  <!-- Right: Time (IST) -->
+  <text x="{W - 24}" y="32" text-anchor="end" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">{_esc(time_str)}</text>
+</svg>'''
+
+
+# ---------------------------------------------------------------------------
 # 1. Hero Banner (Editorial Dark + Acid Lime + Full-Color Portrait + Ticker)
 # ---------------------------------------------------------------------------
 
@@ -839,6 +925,7 @@ def main() -> None:
     print(f"Generating profile SVGs for @{USERNAME}...")
     profile = load_profile_data()
 
+    (ASSETS / "welcome.svg").write_text(render_welcome(), encoding="utf-8")
     (ASSETS / "hero.svg").write_text(render_hero(profile), encoding="utf-8")
     (ASSETS / "wrapped.svg").write_text(render_wrapped(profile), encoding="utf-8")
     (ASSETS / "activity.svg").write_text(render_activity(profile), encoding="utf-8")

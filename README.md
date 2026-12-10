@@ -1,5 +1,8 @@
 <div align="center">
 
+<!-- 0. Multilingual Welcome Bar -->
+<img src="assets/welcome.svg" width="100%" alt="Welcome — @shivamvault" />
+
 <!-- 1. Editorial Hero Banner -->
 <img src="assets/hero.svg" width="100%" alt="Shivam Ch — Full-Stack Developer" />
 
