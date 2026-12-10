@@ -1,0 +1,861 @@
+"""
+Generates custom, watermark-free SVG components for @shivamvault's GitHub Profile README:
+  1. assets/hero.svg           - Editorial dark + acid-lime hero banner with full-color portrait & animated ticker
+  2. assets/wrapped.svg        - Compact 6-slide animated "2026 on GitHub" story card
+  3. assets/continue-{1..4}.svg - 4 clickable Netflix-style "Continue building" project cards
+  4. assets/activity.svg       - 90-day glowing spline contribution activity graph
+  5. assets/city.svg           - 3D isometric Contribution City skyline
+
+Supports live GitHub GraphQL (when GITHUB_TOKEN is set in Actions) with automatic
+public REST + contributions HTML fallback so it runs anywhere without configuration.
+"""
+
+from __future__ import annotations
+
+import base64
+import datetime as dt
+import html as html_lib
+import json
+import math
+import os
+import re
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+USERNAME = os.environ.get("GITHUB_USERNAME", "shivamvault")
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "assets"
+ASSETS.mkdir(parents=True, exist_ok=True)
+
+
+# ---------------------------------------------------------------------------
+# Data Fetching (GraphQL primary, Public HTML/REST fallback)
+# ---------------------------------------------------------------------------
+
+def _http_get(url: str, headers: dict[str, str] | None = None) -> str:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "shivamvault-profile-generator/1.0",
+            **(headers or {}),
+        },
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return resp.read().decode("utf-8", errors="ignore")
+
+
+def _fetch_graphql(token: str) -> dict[str, Any] | None:
+    query = """
+    query($login: String!) {
+      user(login: $login) {
+        name
+        login
+        avatarUrl
+        repositories(first: 20, ownerAffiliations: OWNER, orderBy: {field: PUSHED_AT, direction: DESC}, privacy: PUBLIC) {
+          nodes {
+            name
+            description
+            stargazerCount
+            pushedAt
+            url
+            primaryLanguage { name color }
+          }
+        }
+        contributionsCollection {
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                date
+                contributionCount
+                contributionLevel
+              }
+            }
+          }
+        }
+      }
+    }
+    """
+    payload = json.dumps({"query": query, "variables": {"login": USERNAME}}).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.github.com/graphql",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "User-Agent": "shivamvault-profile-generator/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return data.get("data", {}).get("user")
+    except Exception as exc:
+        print(f"GraphQL fallback triggered: {exc}")
+        return None
+
+
+def _fetch_public_fallback() -> dict[str, Any]:
+    user_json = json.loads(_http_get(f"https://api.github.com/users/{USERNAME}"))
+    repos_json = json.loads(_http_get(f"https://api.github.com/users/{USERNAME}/repos?sort=pushed&per_page=20"))
+    contrib_html = _http_get(f"https://github.com/users/{USERNAME}/contributions")
+
+    # Parse day cells: date + level
+    # GitHub renders <td ... data-date="YYYY-MM-DD" ... data-level="0..4" ...>
+    # followed by <tool-tip ...>N contributions on Month Day.</tool-tip>
+    day_matches = re.findall(
+        r'data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"',
+        contrib_html,
+    )
+    tip_matches = re.findall(
+        r'>(\d+|No)\s+contributions?\s+on\s+([A-Za-z]+\s+\d+)',
+        contrib_html,
+    )
+
+    days: list[dict[str, Any]] = []
+    for idx, (date_str, level_str) in enumerate(day_matches):
+        count = 0
+        if idx < len(tip_matches):
+            raw_count = tip_matches[idx][0]
+            count = 0 if raw_count == "No" else int(raw_count)
+        days.append({
+            "date": date_str,
+            "contributionCount": count,
+            "level": int(level_str),
+        })
+
+    # Sort chronologically and group into weeks of 7
+    days.sort(key=lambda d: d["date"])
+    total_match = re.search(r'([\d,]+)\s+contributions?\s+in\s+the\s+last\s+year', contrib_html)
+    total = int(total_match.group(1).replace(",", "")) if total_match else sum(d["contributionCount"] for d in days)
+
+    weeks: list[dict[str, Any]] = []
+    for i in range(0, len(days), 7):
+        weeks.append({"contributionDays": days[i : i + 7]})
+
+    lang_colors = {
+        "TypeScript": "#3178C6",
+        "JavaScript": "#F7DF1E",
+        "Python": "#3572A5",
+        "HTML": "#E34C26",
+        "CSS": "#563D7C",
+    }
+
+    repos = []
+    for r in repos_json:
+        if r.get("fork"):
+            continue
+        lang = r.get("language")
+        repos.append({
+            "name": r["name"],
+            "description": r.get("description") or "",
+            "stargazerCount": r.get("stargazers_count", 0),
+            "pushedAt": r.get("pushed_at", ""),
+            "url": r.get("html_url", f"https://github.com/{USERNAME}/{r['name']}"),
+            "primaryLanguage": {"name": lang, "color": lang_colors.get(lang, "#94A3B8")} if lang else None,
+        })
+
+    return {
+        "name": user_json.get("name") or USERNAME,
+        "login": USERNAME,
+        "avatarUrl": user_json.get("avatar_url"),
+        "repositories": {"nodes": repos},
+        "contributionsCollection": {
+            "contributionCalendar": {
+                "totalContributions": total,
+                "weeks": weeks,
+            }
+        },
+    }
+
+
+def load_profile_data() -> dict[str, Any]:
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    data = _fetch_graphql(token) if token else None
+    if not data:
+        data = _fetch_public_fallback()
+
+    # Ensure local avatar exists & encode as base64 for GitHub CSP compatibility
+    avatar_path = ASSETS / "avatar.jpg"
+    if not avatar_path.exists() and data.get("avatarUrl"):
+        urllib.request.urlretrieve(data["avatarUrl"], avatar_path)
+
+    avatar_b64 = ""
+    if avatar_path.exists():
+        avatar_b64 = base64.b64encode(avatar_path.read_bytes()).decode("ascii")
+
+    weeks = data["contributionsCollection"]["contributionCalendar"]["weeks"]
+    all_days = [d for w in weeks for d in w["contributionDays"]]
+    all_days.sort(key=lambda d: d["date"])
+
+    total_contribs = data["contributionsCollection"]["contributionCalendar"]["totalContributions"]
+    active_days = sum(1 for d in all_days if d["contributionCount"] > 0)
+
+    busiest = max(all_days, key=lambda d: d["contributionCount"], default={"date": "2026-01-01", "contributionCount": 0})
+
+    # Longest & current streak
+    longest_streak = 0
+    longest_end = ""
+    running = 0
+    for d in all_days:
+        if d["contributionCount"] > 0:
+            running += 1
+            if running >= longest_streak:
+                longest_streak = running
+                longest_end = d["date"]
+        else:
+            running = 0
+
+    current_streak = 0
+    for d in reversed(all_days):
+        if d["contributionCount"] > 0:
+            current_streak += 1
+        elif current_streak > 0:
+            break
+
+    # Top language across owned repos
+    lang_counts: dict[str, int] = {}
+    repos = data["repositories"]["nodes"]
+    for r in repos:
+        pl = r.get("primaryLanguage")
+        if pl and pl.get("name"):
+            lang_counts[pl["name"]] = lang_counts.get(pl["name"], 0) + 1
+    top_lang = max(lang_counts, key=lambda k: lang_counts[k], default="TypeScript")
+
+    # Most starred repo (tie-breaker: most recently pushed)
+    top_starred = max(
+        repos,
+        key=lambda r: (r.get("stargazerCount", 0), r.get("pushedAt", "")),
+        default={"name": "OCDEC_LIFE", "stargazerCount": 0, "primaryLanguage": {"name": "TypeScript"}},
+    )
+
+    return {
+        "name": (data.get("name") or "Shivam Ch").upper(),
+        "login": USERNAME,
+        "avatar_b64": avatar_b64,
+        "total_contribs": total_contribs,
+        "active_days": active_days,
+        "busiest_date": busiest["date"],
+        "busiest_count": busiest["contributionCount"],
+        "longest_streak": longest_streak,
+        "longest_end": longest_end,
+        "current_streak": current_streak,
+        "top_lang": top_lang,
+        "lang_counts": lang_counts,
+        "top_starred": top_starred,
+        "repos": repos,
+        "weeks": weeks,
+        "days": all_days,
+    }
+
+
+def _fmt_date(iso_date: str) -> str:
+    try:
+        d = dt.date.fromisoformat(iso_date[:10])
+        return d.strftime("%b %d").replace(" 0", " ")
+    except Exception:
+        return iso_date
+
+
+def _relative_time(iso_ts: str) -> str:
+    if not iso_ts:
+        return "recently"
+    try:
+        pushed = dt.datetime.fromisoformat(iso_ts.replace("Z", "+00:00"))
+        now = dt.datetime.now(dt.timezone.utc)
+        diff = now - pushed
+        days = diff.days
+        if days <= 0:
+            return "updated today"
+        if days == 1:
+            return "updated 1d ago"
+        if days < 30:
+            return f"updated {days}d ago"
+        months = days // 30
+        return f"updated {months}mo ago"
+    except Exception:
+        return "updated recently"
+
+
+def _esc(text: str) -> str:
+    return html_lib.escape(text, quote=True)
+
+
+# ---------------------------------------------------------------------------
+# 1. Hero Banner (Editorial Dark + Acid Lime + Full-Color Portrait + Ticker)
+# ---------------------------------------------------------------------------
+
+def render_hero(p: dict[str, Any]) -> str:
+    W, H = 900, 420
+    lime = "#C8FF00"
+    ticker_items = "✦  TYPESCRIPT  ✦  PYTHON  ✦  JAVASCRIPT  ✦  REACT  ✦  NEXT.JS  ✦  NODE.JS  ✦  HTML  ✦  CSS  ✦  SYSTEMS  "
+    ticker_full = ticker_items * 4
+
+    avatar_tag = ""
+    if p["avatar_b64"]:
+        avatar_tag = f'''
+  <g clip-path="url(#heroClip)">
+    <image href="data:image/jpeg;base64,{p["avatar_b64"]}" x="455" y="34" width="445" height="355" preserveAspectRatio="xMidYMin slice"/>
+    <!-- Smooth left & bottom fade into dark editorial canvas -->
+    <rect x="440" y="34" width="260" height="355" fill="url(#fadeLeft)"/>
+    <rect x="440" y="260" width="460" height="130" fill="url(#fadeBottom)"/>
+    <rect x="455" y="34" width="445" height="355" fill="url(#vignetteRight)" opacity="0.55"/>
+  </g>'''
+
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+  <defs>
+    <clipPath id="heroClip">
+      <rect x="0" y="0" width="{W}" height="{H}" rx="14"/>
+    </clipPath>
+    <clipPath id="tickerClip">
+      <rect x="0" y="{H - 46}" width="{W}" height="46"/>
+    </clipPath>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0B0D"/>
+      <stop offset="60%" stop-color="#101013"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+    <linearGradient id="fadeLeft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0B0B0D" stop-opacity="1"/>
+      <stop offset="35%" stop-color="#0B0B0D" stop-opacity="0.88"/>
+      <stop offset="75%" stop-color="#0B0B0D" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fadeBottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0B0D" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="vignetteRight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="70%" stop-color="#0B0B0D" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#heroClip)">
+    <rect width="{W}" height="{H}" fill="url(#bgGrad)"/>
+
+    <!-- Subtle editorial grid lines -->
+    <line x1="36" y1="42" x2="{W - 36}" y2="42" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
+    <text x="36" y="27" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">@SHIVAMVAULT</text>
+    <text x="450" y="27" text-anchor="middle" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">(PORTFOLIO)</text>
+    <text x="{W - 36}" y="27" text-anchor="end" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">BASED IN LUCKNOW</text>
+
+    <!-- Full-color blended portrait on right -->
+    {avatar_tag}
+
+    <!-- Left Editorial Typography -->
+    <rect x="36" y="80" width="11" height="11" fill="{lime}" rx="1.5"/>
+    <text x="56" y="90" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="2.2">HI, I&apos;M</text>
+
+    <!-- Main Bold Display Name -->
+    <text x="34" y="168" fill="#FAFAFA" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="78" font-weight="900" letter-spacing="-2.5">SHIVAM CH</text>
+    <rect x="498" y="152" width="16" height="16" fill="{lime}" rx="2"/>
+
+    <!-- Outlined Subtitle -->
+    <text x="36" y="222" fill="none" stroke="#E4E4E7" stroke-width="1.6" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="44" font-weight="900" letter-spacing="0.5">FULL-STACK</text>
+    <text x="36" y="268" fill="none" stroke="#E4E4E7" stroke-width="1.6" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="44" font-weight="900" letter-spacing="0.5">DEVELOPER</text>
+
+    <!-- Custom Tagline Pill -->
+    <rect x="36" y="286" width="234" height="24" rx="4" fill="#18181B" stroke="{lime}" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="48" y="302" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.4">// SYSTEMS &amp; STARTUPS</text>
+
+    <!-- Scroll Indicator -->
+    <text x="36" y="348" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.5">(SCROLL)</text>
+    <text x="104" y="349" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">↓</text>
+
+    <!-- Bottom Acid-Lime Animated Marquee Bar -->
+    <rect x="0" y="{H - 46}" width="{W}" height="46" fill="{lime}"/>
+    <g clip-path="url(#tickerClip)">
+      <g>
+        <animateTransform attributeName="transform" type="translate" from="0 0" to="-920 0" dur="18s" repeatCount="indefinite"/>
+        <text x="0" y="{H - 16}" fill="#09090B" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="19" font-weight="900" letter-spacing="1.5">{_esc(ticker_full)}</text>
+      </g>
+    </g>
+
+    <!-- Crisp Outer Border -->
+    <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  </g>
+</svg>'''
+    return svg
+
+
+# ---------------------------------------------------------------------------
+# 2. 2026 on GitHub (Compact 6-Slide Animated Story Card)
+# ---------------------------------------------------------------------------
+
+def render_wrapped(p: dict[str, Any]) -> str:
+    W, H = 900, 245
+    dur = 24  # 4s per slide * 6 slides
+
+    # Language breakdown top 3
+    sorted_langs = sorted(p["lang_counts"].items(), key=lambda kv: kv[1], reverse=True)[:3]
+    lang_summary = " · ".join(f"{name}" for name, _ in sorted_langs) if sorted_langs else p["top_lang"]
+
+    star_repo = p["top_starred"]
+    star_name = star_repo.get("name", "OCDEC_LIFE")
+    star_count = star_repo.get("stargazerCount", 0)
+    star_lang = (star_repo.get("primaryLanguage") or {}).get("name", "TypeScript")
+
+    # Progress bar segments (6)
+    seg_w = 132
+    seg_gap = 8
+    start_x = 32
+    bars_svg = []
+    for i in range(6):
+        bx = start_x + i * (seg_w + seg_gap)
+        delay = i * 4
+        bars_svg.append(
+            f'<rect x="{bx}" y="18" width="{seg_w}" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.22"/>'
+            f'<rect x="{bx}" y="18" width="0" height="4" rx="2" fill="#FFFFFF">'
+            f'<animate attributeName="width" values="0;{seg_w};{seg_w};0" keyTimes="0;0.16;0.98;1" '
+            f'dur="{dur}s" begin="{delay}s" repeatCount="indefinite"/>'
+            f'</rect>'
+        )
+
+    # Avatar for Slide 1
+    avatar_slide1 = ""
+    if p["avatar_b64"]:
+        avatar_slide1 = f'''
+      <defs>
+        <clipPath id="wrappedAvatar">
+          <circle cx="755" cy="126" r="68"/>
+        </clipPath>
+      </defs>
+      <circle cx="755" cy="126" r="71" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-opacity="0.9"/>
+      <image href="data:image/jpeg;base64,{p["avatar_b64"]}" x="687" y="58" width="136" height="136" clip-path="url(#wrappedAvatar)" preserveAspectRatio="xMidYMid slice"/>'''
+
+    # Keyframes for 6 slides (each visible 1/6th of 24s = 16.66%)
+    slide_styles = """
+      .s1, .s2, .s3, .s4, .s5, .s6 { opacity: 0; }
+      .s1 { animation: sl1 24s infinite; }
+      .s2 { animation: sl2 24s infinite; }
+      .s3 { animation: sl3 24s infinite; }
+      .s4 { animation: sl4 24s infinite; }
+      .s5 { animation: sl5 24s infinite; }
+      .s6 { animation: sl6 24s infinite; }
+      @keyframes sl1 { 0%,14%{opacity:1} 17%,100%{opacity:0} }
+      @keyframes sl2 { 0%,16%{opacity:0} 18%,31%{opacity:1} 34%,100%{opacity:0} }
+      @keyframes sl3 { 0%,33%{opacity:0} 35%,48%{opacity:1} 51%,100%{opacity:0} }
+      @keyframes sl4 { 0%,50%{opacity:0} 52%,64%{opacity:1} 67%,100%{opacity:0} }
+      @keyframes sl5 { 0%,66%{opacity:0} 68%,81%{opacity:1} 84%,100%{opacity:0} }
+      @keyframes sl6 { 0%,83%{opacity:0} 85%,98%{opacity:1} 100%{opacity:0} }
+    """
+
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+  <style>{slide_styles}</style>
+  <defs>
+    <linearGradient id="wrapBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D5C2B"/>
+      <stop offset="55%" stop-color="#117335"/>
+      <stop offset="100%" stop-color="#083B1B"/>
+    </linearGradient>
+    <radialGradient id="wrapGlow" cx="0.85" cy="0.25" r="0.6">
+      <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0D5C2B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="{W}" height="{H}" rx="14" fill="url(#wrapBg)"/>
+  <rect width="{W}" height="{H}" rx="14" fill="url(#wrapGlow)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#4ADE80" stroke-opacity="0.28"/>
+
+  <!-- 6 Story Progress Bars -->
+  {"".join(bars_svg)}
+
+  <!-- SLIDE 1: Intro -->
+  <g class="s1">
+    <text x="36" y="102" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="40" font-weight="900" letter-spacing="-1">2026 on GitHub</text>
+    <text x="36" y="138" fill="#BBF7D0" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="20" font-weight="700">@{_esc(p["login"])}</text>
+    <text x="36" y="170" fill="#DCFCE7" fill-opacity="0.88" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5">A year of building, shipped in 6 slides.</text>
+    {avatar_slide1}
+    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">1 / 6</text>
+  </g>
+
+  <!-- SLIDE 2: Contributions -->
+  <g class="s2">
+    <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">TOTAL CONTRIBUTIONS</text>
+    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="68" font-weight="900" letter-spacing="-2">{p["total_contribs"]}</text>
+    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">contributions across <tspan font-weight="700" fill="#FFFFFF">{p["active_days"]} active days</tspan> in the last year</text>
+    <rect x="640" y="74" width="224" height="106" rx="12" fill="#052E16" fill-opacity="0.55" stroke="#4ADE80" stroke-opacity="0.3"/>
+    <text x="664" y="108" fill="#86EFAC" font-family="ui-monospace, Consolas, monospace" font-size="11.5" letter-spacing="1.5">DAILY AVERAGE</text>
+    <text x="664" y="152" fill="#FFFFFF" font-family="'Segoe UI', sans-serif" font-size="34" font-weight="800">{p["total_contribs"] / 365:.1f} / day</text>
+    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">2 / 6</text>
+  </g>
+
+  <!-- SLIDE 3: Top Language -->
+  <g class="s3">
+    <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">TOP LANGUAGE</text>
+    <text x="36" y="144" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="58" font-weight="900" letter-spacing="-1.5">{_esc(p["top_lang"])}</text>
+    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="15">Core stack: <tspan font-weight="700" fill="#FFFFFF">{_esc(lang_summary)}</tspan></text>
+    <rect x="640" y="74" width="224" height="106" rx="12" fill="#052E16" fill-opacity="0.55" stroke="#4ADE80" stroke-opacity="0.3"/>
+    <text x="664" y="108" fill="#86EFAC" font-family="ui-monospace, Consolas, monospace" font-size="11.5" letter-spacing="1.5">PUBLIC REPOS</text>
+    <text x="664" y="152" fill="#FFFFFF" font-family="'Segoe UI', sans-serif" font-size="34" font-weight="800">{len(p["repos"])} shipped</text>
+    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">3 / 6</text>
+  </g>
+
+  <!-- SLIDE 4: Busiest Day -->
+  <g class="s4">
+    <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">BUSIEST DAY</text>
+    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="66" font-weight="900" letter-spacing="-2">{p["busiest_count"]} commits</text>
+    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">Peak output recorded on <tspan font-weight="700" fill="#FFFFFF">{_esc(_fmt_date(p["busiest_date"]))}</tspan></text>
+    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">4 / 6</text>
+  </g>
+
+  <!-- SLIDE 5: Longest Streak -->
+  <g class="s5">
+    <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">LONGEST STREAK</text>
+    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="66" font-weight="900" letter-spacing="-2">{p["longest_streak"]} days</text>
+    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">Unbroken daily shipping · Current streak: <tspan font-weight="700" fill="#FFFFFF">{p["current_streak"]}d</tspan></text>
+    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">5 / 6</text>
+  </g>
+
+  <!-- SLIDE 6: Most Starred Project -->
+  <g class="s6">
+    <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">MOST STARRED PROJECT</text>
+    <text x="36" y="142" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="52" font-weight="900" letter-spacing="-1">{_esc(star_name)}</text>
+    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">★ {star_count} stars · Primary language: <tspan font-weight="700" fill="#FFFFFF">{_esc(star_lang)}</tspan></text>
+    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">6 / 6</text>
+  </g>
+
+  <!-- Footer handle -->
+  <text x="36" y="{H - 22}" fill="#BBF7D0" fill-opacity="0.8" font-family="ui-monospace, Consolas, monospace" font-size="12">github.com/{_esc(p["login"])}</text>
+</svg>'''
+    return svg
+
+
+# ---------------------------------------------------------------------------
+# 3. Continue Building (4 Clickable Netflix-Style Project Cards)
+# ---------------------------------------------------------------------------
+
+CARD_THEMES = [
+    # (grad_start, grad_end, accent, motif_type)
+    ("#1E293B", "#7F1D1D", "#E50914", "stripes"),
+    ("#3F6212", "#14532D", "#E50914", "orb"),
+    ("#365314", "#1E3A8A", "#E50914", "rings"),
+    ("#7C2D12", "#1E3A8A", "#E50914", "orb2"),
+]
+
+
+def render_continue_card(idx: int, repo: dict[str, Any]) -> str:
+    W, H = 216, 178
+    g1, g2, bar_color, motif = CARD_THEMES[idx % len(CARD_THEMES)]
+    name = repo["name"].replace("_", " ").replace("-", " ").upper()
+    if len(name) > 15:
+        name = name[:14] + "…"
+    lang = (repo.get("primaryLanguage") or {}).get("name") or "Project"
+    desc = repo.get("description") or f"{lang} · Public repository"
+    if len(desc) > 28:
+        desc = desc[:27] + "…"
+    updated = _relative_time(repo.get("pushedAt", ""))
+    ep = f"S1:E{idx + 1}"
+    prog_w = [196, 162, 134, 108][idx % 4]
+
+    if motif == "stripes":
+        motif_svg = (
+            '<g opacity="0.22">'
+            '<polygon points="110,0 140,0 90,112 60,112" fill="#F43F5E"/>'
+            '<polygon points="155,0 185,0 135,112 105,112" fill="#F43F5E"/>'
+            '<polygon points="200,0 220,0 180,112 150,112" fill="#F43F5E"/>'
+            '</g>'
+        )
+    elif motif == "rings":
+        motif_svg = (
+            '<g fill="none" stroke="#60A5FA" stroke-opacity="0.28" stroke-width="2">'
+            '<circle cx="152" cy="48" r="22"/><circle cx="152" cy="48" r="40"/><circle cx="152" cy="48" r="58"/>'
+            '</g>'
+        )
+    else:
+        motif_svg = '<circle cx="158" cy="52" r="50" fill="#FFFFFF" fill-opacity="0.1"/>'
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+  <defs>
+    <linearGradient id="cg{idx}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{g1}"/>
+      <stop offset="100%" stop-color="{g2}"/>
+    </linearGradient>
+    <clipPath id="thumb{idx}">
+      <rect x="0" y="0" width="{W}" height="114" rx="8"/>
+    </clipPath>
+  </defs>
+
+  <rect width="{W}" height="{H}" rx="10" fill="#0D1117"/>
+
+  <!-- Thumbnail -->
+  <g clip-path="url(#thumb{idx})">
+    <rect x="0" y="0" width="{W}" height="114" fill="url(#cg{idx})"/>
+    {motif_svg}
+    <rect x="0" y="54" width="{W}" height="60" fill="#000000" fill-opacity="0.28"/>
+    <!-- Language Pill -->
+    <rect x="{W - 82}" y="10" width="72" height="18" rx="9" fill="#000000" fill-opacity="0.45"/>
+    <text x="{W - 46}" y="22.5" text-anchor="middle" fill="#E2E8F0" font-family="ui-monospace, Consolas, monospace" font-size="9.5" font-weight="700">{_esc(lang[:10])}</text>
+    <!-- Repo Title -->
+    <text x="12" y="99" fill="#FFFFFF" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="18" font-weight="900" letter-spacing="-0.3">{_esc(name)}</text>
+  </g>
+
+  <!-- Netflix Progress Bar -->
+  <rect x="0" y="121" width="{W}" height="3" rx="1.5" fill="#30363D"/>
+  <rect x="0" y="121" width="{prog_w}" height="3" rx="1.5" fill="{bar_color}"/>
+
+  <!-- Episode Metadata -->
+  <text x="2" y="143" fill="#F0F6FC" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="700">{ep} <tspan fill="#8B949E" font-weight="400">· {_esc(updated)}</tspan></text>
+  <text x="2" y="162" fill="#8B949E" font-family="'Segoe UI', system-ui, sans-serif" font-size="11">{_esc(desc)}</text>
+</svg>'''
+
+
+# ---------------------------------------------------------------------------
+# 4. 90-Day Contribution Activity Spline Chart
+# ---------------------------------------------------------------------------
+
+def render_activity(p: dict[str, Any]) -> str:
+    W, H = 900, 300
+    days90 = p["days"][-90:] if len(p["days"]) >= 90 else p["days"]
+    if not days90:
+        days90 = [{"date": "2026-12-10", "contributionCount": 0}]
+
+    total_90 = sum(d["contributionCount"] for d in days90)
+    active_90 = sum(1 for d in days90 if d["contributionCount"] > 0)
+    peak_day = max(days90, key=lambda d: d["contributionCount"])
+    max_val = max(peak_day["contributionCount"], 10)
+    # Round y-axis top nicely to multiple of 15
+    y_top = int(math.ceil(max_val / 15.0) * 15)
+    if y_top < 15:
+        y_top = 15
+
+    px0, px1 = 56, W - 32
+    py0, py1 = 112, H - 36
+    pw = px1 - px0
+    ph = py1 - py0
+
+    pts: list[tuple[float, float]] = []
+    n = len(days90)
+    for i, d in enumerate(days90):
+        x = px0 + (i / max(n - 1, 1)) * pw
+        y = py1 - (d["contributionCount"] / y_top) * ph
+        pts.append((x, y))
+
+    # Smooth cubic Bezier path (Catmull-Rom-like)
+    def smooth_path(points: list[tuple[float, float]]) -> str:
+        if len(points) < 2:
+            return ""
+        cmds = [f"M {points[0][0]:.1f} {points[0][1]:.1f}"]
+        for i in range(len(points) - 1):
+            p0 = points[max(i - 1, 0)]
+            p1 = points[i]
+            p2 = points[i + 1]
+            p3 = points[min(i + 2, len(points) - 1)]
+            c1x = p1[0] + (p2[0] - p0[0]) / 6.0
+            c1y = min(py1, max(py0, p1[1] + (p2[1] - p0[1]) / 6.0))
+            c2x = p2[0] - (p3[0] - p1[0]) / 6.0
+            c2y = min(py1, max(py0, p2[1] - (p3[1] - p1[1]) / 6.0))
+            cmds.append(f"C {c1x:.1f} {c1y:.1f}, {c2x:.1f} {c2y:.1f}, {p2[0]:.1f} {p2[1]:.1f}")
+        return " ".join(cmds)
+
+    line_d = smooth_path(pts)
+    area_d = f"{line_d} L {pts[-1][0]:.1f} {py1:.1f} L {pts[0][0]:.1f} {py1:.1f} Z"
+
+    # Peak marker & pill
+    peak_idx = days90.index(peak_day)
+    pk_x, pk_y = pts[peak_idx]
+    pill_w = 136
+    pill_x = min(max(pk_x - pill_w - 14, px0 + 8), px1 - pill_w - 14)
+    pill_y = max(pk_y - 14, py0 + 2)
+
+    # Grid lines (4 steps)
+    grid_svg = []
+    for step in range(5):
+        val = int((y_top / 4) * step)
+        gy = py1 - (step / 4) * ph
+        grid_svg.append(
+            f'<line x1="{px0}" y1="{gy:.1f}" x2="{px1}" y2="{gy:.1f}" stroke="#1E293B" stroke-dasharray="3 4" stroke-width="1"/>'
+            f'<text x="{px0 - 10}" y="{gy + 3.5:.1f}" text-anchor="end" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="10.5">{val}</text>'
+        )
+
+    # Month labels
+    month_svg = []
+    seen_months: set[str] = set()
+    for i, d in enumerate(days90):
+        m_label = dt.date.fromisoformat(d["date"]).strftime("%b")
+        if m_label not in seen_months and (i > 4 or len(seen_months) == 0):
+            seen_months.add(m_label)
+            mx = px0 + (i / max(n - 1, 1)) * pw
+            if mx < px1 - 30:
+                month_svg.append(
+                    f'<line x1="{mx:.1f}" y1="{py0}" x2="{mx:.1f}" y2="{py1}" stroke="#1E293B" stroke-opacity="0.6" stroke-width="1"/>'
+                    f'<text x="{mx + 4:.1f}" y="{py1 + 18}" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="10.5">{m_label}</text>'
+                )
+
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+  <defs>
+    <linearGradient id="actBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#060D1A"/>
+      <stop offset="55%" stop-color="#081426"/>
+      <stop offset="100%" stop-color="#050B16"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="cyanGlow" x="-10%" y="-20%" width="120%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="{W}" height="{H}" rx="14" fill="url(#actBg)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#1E3A5F" stroke-opacity="0.8"/>
+
+  <!-- Header -->
+  <text x="34" y="30" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">CONTRIBUTION ACTIVITY · @{_esc(p["login"].upper())}</text>
+
+  <!-- 4 KPIs -->
+  <text x="34" y="66" fill="#38BDF8" font-family="'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="800">{total_90}</text>
+  <text x="34" y="84" fill="#94A3B8" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5">contributions · last 90 days</text>
+
+  <text x="240" y="66" fill="#F8FAFC" font-family="'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="800">{active_90}</text>
+  <text x="240" y="84" fill="#94A3B8" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5">active days</text>
+
+  <text x="440" y="66" fill="#F8FAFC" font-family="'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="800">{peak_day["contributionCount"]}</text>
+  <text x="440" y="84" fill="#94A3B8" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5">best day · {_esc(_fmt_date(peak_day["date"]))}</text>
+
+  <text x="640" y="66" fill="#F8FAFC" font-family="'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="800">{p["current_streak"]}d</text>
+  <text x="640" y="84" fill="#94A3B8" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5">current streak</text>
+
+  <!-- Grid & Months -->
+  {"".join(grid_svg)}
+  {"".join(month_svg)}
+
+  <!-- Area & Glowing Spline -->
+  <path d="{area_d}" fill="url(#areaGrad)"/>
+  <path d="{line_d}" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" filter="url(#cyanGlow)"/>
+
+  <!-- Peak Marker & Callout -->
+  <circle cx="{pk_x:.1f}" cy="{pk_y:.1f}" r="11" fill="#38BDF8" fill-opacity="0.22"/>
+  <circle cx="{pk_x:.1f}" cy="{pk_y:.1f}" r="4.5" fill="#060D1A" stroke="#7DD3FC" stroke-width="2.2"/>
+  <rect x="{pill_x:.1f}" y="{pill_y:.1f}" width="{pill_w}" height="24" rx="12" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.6"/>
+  <text x="{pill_x + pill_w / 2:.1f}" y="{pill_y + 15.5:.1f}" text-anchor="middle" fill="#E2E8F0" font-family="'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="600">Peak · {_esc(_fmt_date(peak_day["date"]))} · {peak_day["contributionCount"]}</text>
+</svg>'''
+    return svg
+
+
+# ---------------------------------------------------------------------------
+# 5. Contribution City (3D Isometric Skyline)
+# ---------------------------------------------------------------------------
+
+def render_city(p: dict[str, Any]) -> str:
+    W, H = 900, 355
+    weeks = p["weeks"][-53:]
+
+    # Isometric projection helpers
+    # Grid: col = week (0..52), row = day of week (0..6)
+    dx = 8.8
+    dy = 4.2
+    origin_x = 335.0
+    origin_y = 82.0
+    max_c = max((d["contributionCount"] for w in weeks for d in w["contributionDays"]), default=1)
+    max_c = max(max_c, 1)
+
+    def iso_top_color(c: int) -> tuple[str, str, str]:
+        if c == 0:
+            return ("#134E4A", "#0F3D3A", "#0B2E2C")
+        ratio = c / max_c
+        if ratio < 0.25:
+            return ("#2DD4BF", "#14B8A6", "#0D9488")
+        if ratio < 0.6:
+            return ("#5EEAD4", "#2DD4BF", "#0F766E")
+        return ("#A7F3D0", "#5EEAD4", "#14B8A6")
+
+    bars_svg: list[str] = []
+    # Painter's algorithm: back-to-front (col ascending, row ascending)
+    for c_idx, week in enumerate(weeks):
+        for r_idx, day in enumerate(week["contributionDays"]):
+            cnt = day["contributionCount"]
+            # Height scaled with sqrt so medium days remain visible while peak towers stand out
+            h = 3.5 if cnt == 0 else 6.0 + (math.sqrt(cnt) / math.sqrt(max_c)) * 68.0
+            cx = origin_x + (c_idx - r_idx) * dx
+            cy = origin_y + (c_idx + r_idx) * dy
+
+            top_col, left_col, right_col = iso_top_color(cnt)
+
+            # Top diamond
+            tx0, ty0 = cx, cy - h
+            tx1, ty1 = cx + dx, cy + dy - h
+            tx2, ty2 = cx, cy + 2 * dy - h
+            tx3, ty3 = cx - dx, cy + dy - h
+
+            # Bottom points
+            bx1, by1 = cx + dx, cy + dy
+            bx2, by2 = cx, cy + 2 * dy
+            bx3, by3 = cx - dx, cy + dy
+
+            bars_svg.append(
+                f'<polygon points="{tx3:.1f},{ty3:.1f} {tx2:.1f},{ty2:.1f} {bx2:.1f},{by2:.1f} {bx3:.1f},{by3:.1f}" fill="{left_col}"/>'
+                f'<polygon points="{tx2:.1f},{ty2:.1f} {tx1:.1f},{ty1:.1f} {bx1:.1f},{by1:.1f} {bx2:.1f},{by2:.1f}" fill="{right_col}"/>'
+                f'<polygon points="{tx0:.1f},{ty0:.1f} {tx1:.1f},{ty1:.1f} {tx2:.1f},{ty2:.1f} {tx3:.1f},{ty3:.1f}" fill="{top_col}"/>'
+            )
+
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+  <defs>
+    <linearGradient id="cityBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#052321"/>
+      <stop offset="55%" stop-color="#093B36"/>
+      <stop offset="100%" stop-color="#041917"/>
+    </linearGradient>
+    <radialGradient id="cityGlow" cx="0.65" cy="0.45" r="0.55">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#052321" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="{W}" height="{H}" rx="14" fill="url(#cityBg)"/>
+  <rect width="{W}" height="{H}" rx="14" fill="url(#cityGlow)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#2DD4BF" stroke-opacity="0.28"/>
+
+  <!-- Left Stats -->
+  <text x="36" y="48" fill="#5EEAD4" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="2">CONTRIBUTION CITY</text>
+  <text x="36" y="88" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="40" font-weight="900">{p["total_contribs"]}</text>
+  <text x="36" y="108" fill="#99F6E4" font-family="'Segoe UI', system-ui, sans-serif" font-size="13">contributions in the last year</text>
+  <text x="36" y="138" fill="#5EEAD4" font-family="'Segoe UI', system-ui, sans-serif" font-size="12.5">{p["active_days"]} active days</text>
+  <text x="36" y="156" fill="#5EEAD4" font-family="'Segoe UI', system-ui, sans-serif" font-size="12.5">Busiest day: {p["busiest_count"]}</text>
+
+  <!-- 3D Isometric Skyline -->
+  <g>
+    {"".join(bars_svg)}
+  </g>
+
+  <text x="36" y="{H - 24}" fill="#5EEAD4" fill-opacity="0.78" font-family="ui-monospace, Consolas, monospace" font-size="11.5">@{_esc(p["login"])}</text>
+</svg>'''
+    return svg
+
+
+# ---------------------------------------------------------------------------
+# Main Entrypoint
+# ---------------------------------------------------------------------------
+
+def main() -> None:
+    print(f"Generating profile SVGs for @{USERNAME}...")
+    profile = load_profile_data()
+
+    (ASSETS / "hero.svg").write_text(render_hero(profile), encoding="utf-8")
+    (ASSETS / "wrapped.svg").write_text(render_wrapped(profile), encoding="utf-8")
+    (ASSETS / "activity.svg").write_text(render_activity(profile), encoding="utf-8")
+    (ASSETS / "city.svg").write_text(render_city(profile), encoding="utf-8")
+
+    # Top 4 most recently pushed public non-fork repos (excluding profile repo itself)
+    recent_repos = [r for r in profile["repos"] if r["name"].lower() != USERNAME.lower()][:4]
+    for i, repo in enumerate(recent_repos):
+        (ASSETS / f"continue-{i + 1}.svg").write_text(render_continue_card(i, repo), encoding="utf-8")
+
+    print(
+        f"Done! Total={profile['total_contribs']}, Active={profile['active_days']}, "
+        f"Busiest={profile['busiest_count']} ({profile['busiest_date']}), "
+        f"LongestStreak={profile['longest_streak']}d, CurrentStreak={profile['current_streak']}d, "
+        f"RecentRepos={[r['name'] for r in recent_repos]}"
+    )
+
+
+if __name__ == "__main__":
+    main()
