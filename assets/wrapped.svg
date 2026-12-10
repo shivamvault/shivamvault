@@ -52,7 +52,7 @@
   <!-- SLIDE 2: Contributions -->
   <g class="s2">
     <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">TOTAL CONTRIBUTIONS</text>
-    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="68" font-weight="900" letter-spacing="-2">954</text>
+    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="68" font-weight="900" letter-spacing="-2">956</text>
     <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">contributions across <tspan font-weight="700" fill="#FFFFFF">331 active days</tspan> in the last year</text>
     <rect x="640" y="74" width="224" height="106" rx="12" fill="#052E16" fill-opacity="0.55" stroke="#4ADE80" stroke-opacity="0.3"/>
     <text x="664" y="108" fill="#86EFAC" font-family="ui-monospace, Consolas, monospace" font-size="11.5" letter-spacing="1.5">DAILY AVERAGE</text>
@@ -63,18 +63,18 @@
   <!-- SLIDE 3: Top Language -->
   <g class="s3">
     <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">TOP LANGUAGE</text>
-    <text x="36" y="144" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="58" font-weight="900" letter-spacing="-1.5">JavaScript</text>
-    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="15">Core stack: <tspan font-weight="700" fill="#FFFFFF">JavaScript · TypeScript · Python</tspan></text>
+    <text x="36" y="144" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="58" font-weight="900" letter-spacing="-1.5">Python</text>
+    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="15">Core stack: <tspan font-weight="700" fill="#FFFFFF">Python · JavaScript · TypeScript</tspan></text>
     <rect x="640" y="74" width="224" height="106" rx="12" fill="#052E16" fill-opacity="0.55" stroke="#4ADE80" stroke-opacity="0.3"/>
     <text x="664" y="108" fill="#86EFAC" font-family="ui-monospace, Consolas, monospace" font-size="11.5" letter-spacing="1.5">PUBLIC REPOS</text>
-    <text x="664" y="152" fill="#FFFFFF" font-family="'Segoe UI', sans-serif" font-size="34" font-weight="800">8 shipped</text>
+    <text x="664" y="152" fill="#FFFFFF" font-family="'Segoe UI', sans-serif" font-size="34" font-weight="800">9 shipped</text>
     <text x="864" y="223" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">3 / 6</text>
   </g>
 
   <!-- SLIDE 4: Busiest Day -->
   <g class="s4">
     <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">BUSIEST DAY</text>
-    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="66" font-weight="900" letter-spacing="-2">50 commits</text>
+    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="66" font-weight="900" letter-spacing="-2">52 commits</text>
     <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">Peak output recorded on <tspan font-weight="700" fill="#FFFFFF">Dec 10</tspan></text>
     <text x="864" y="223" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">4 / 6</text>
   </g>
@@ -90,8 +90,8 @@
   <!-- SLIDE 6: Most Starred Project -->
   <g class="s6">
     <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">MOST STARRED PROJECT</text>
-    <text x="36" y="142" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="52" font-weight="900" letter-spacing="-1">OCDEC_LIFE</text>
-    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">★ 0 stars · Primary language: <tspan font-weight="700" fill="#FFFFFF">TypeScript</tspan></text>
+    <text x="36" y="142" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="52" font-weight="900" letter-spacing="-1">shivamvault</text>
+    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">★ 0 stars · Primary language: <tspan font-weight="700" fill="#FFFFFF">Python</tspan></text>
     <text x="864" y="223" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">6 / 6</text>
   </g>
 
