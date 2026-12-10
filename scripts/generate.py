@@ -310,30 +310,38 @@ def render_welcome() -> str:
         "Sawubona",
     ]
     n = len(greetings)
-    slot = 2.5  # seconds per greeting
-    total_dur = n * slot  # 35s
+    slot = 2.8  # seconds per greeting
+    total_dur = n * slot  # 39.2s
+    fade_pct = (0.7 / total_dur) * 100  # 0.7s silky cross-fade
 
     styles = []
     texts = []
     for i, word in enumerate(greetings):
-        p_start = (i / n) * 100
-        p_in = p_start + (1.2 / total_dur) * 100
-        p_out = ((i + 1) / n) * 100 - (1.2 / total_dur) * 100
-        p_end = ((i + 1) / n) * 100
+        t0 = (i / n) * 100
+        t_in = t0 + fade_pct
+        t_hold = ((i + 1) / n) * 100 - fade_pct * 0.4
+        t_out = ((i + 1) / n) * 100 + fade_pct * 0.6
         if i == 0:
-            kf = f"@keyframes g{i} {{ 0%,{p_out:.2f}%{{opacity:1;transform:translateY(0)}} {p_end:.2f}%,100%{{opacity:0;transform:translateY(-4px)}} }}"
+            kf = (
+                f"@keyframes g{i} {{ "
+                f"0%,{t_hold:.2f}%{{opacity:1;transform:translateY(0)}} "
+                f"{t_out:.2f}%{{opacity:0;transform:translateY(-6px)}} "
+                f"{100 - fade_pct:.2f}%{{opacity:0;transform:translateY(6px)}} "
+                f"100%{{opacity:1;transform:translateY(0)}} }}"
+            )
         else:
             kf = (
-                f"@keyframes g{i} {{ 0%,{p_start:.2f}%{{opacity:0;transform:translateY(4px)}} "
-                f"{p_in:.2f}%,{p_out:.2f}%{{opacity:1;transform:translateY(0)}} "
-                f"{p_end:.2f}%,100%{{opacity:0;transform:translateY(-4px)}} }}"
+                f"@keyframes g{i} {{ "
+                f"0%,{max(0, t0 - fade_pct * 0.4):.2f}%{{opacity:0;transform:translateY(6px)}} "
+                f"{t_in:.2f}%,{t_hold:.2f}%{{opacity:1;transform:translateY(0)}} "
+                f"{min(100, t_out):.2f}%,100%{{opacity:0;transform:translateY(-6px)}} }}"
             )
-        styles.append(f".g{i} {{ opacity: 0; animation: g{i} {total_dur:.1f}s ease-in-out infinite; }}")
+        styles.append(f".g{i} {{ opacity: 0; animation: g{i} {total_dur:.1f}s cubic-bezier(0.4, 0, 0.2, 1) infinite; will-change: opacity, transform; }}")
         styles.append(kf)
         texts.append(
-            f'<text x="{W / 2}" y="35" text-anchor="middle" class="g{i}" '
+            f'<text x="{W / 2}" y="36" text-anchor="middle" class="g{i}" '
             f'fill="url(#whiteGrad)" font-family="\'Georgia\', \'Palatino Linotype\', \'Book Antiqua\', \'Noto Sans Devanagari\', serif" '
-            f'font-size="22" font-style="italic" font-weight="600" letter-spacing="0.8">{_esc(word)}</text>'
+            f'font-size="24" font-style="italic" font-weight="600" letter-spacing="0.8">{_esc(word)}</text>'
         )
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
@@ -357,14 +365,14 @@ def render_welcome() -> str:
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
 
   <!-- Left: Date & Day -->
-  <circle cx="26" cy="28" r="3.5" fill="#C8FF00"/>
-  <text x="38" y="32" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">{_esc(date_day_str)}</text>
+  <circle cx="26" cy="28" r="4" fill="#C8FF00"/>
+  <text x="40" y="33" fill="#D4D4D8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.4">{_esc(date_day_str)}</text>
 
   <!-- Center: 14-Language Gradient Greeting -->
   {"".join(texts)}
 
   <!-- Right: Time (IST) -->
-  <text x="{W - 24}" y="32" text-anchor="end" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">{_esc(time_str)}</text>
+  <text x="{W - 24}" y="33" text-anchor="end" fill="#D4D4D8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.4">{_esc(time_str)}</text>
 </svg>'''
 
 
