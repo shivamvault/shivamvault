@@ -3,14 +3,10 @@
 <!-- 1. Editorial Hero Banner -->
 <img src="assets/hero.svg" width="100%" alt="Shivam Ch — Full-Stack Developer" />
 
-<br/><br/>
-
 <!-- 2. 2026 on GitHub (6-Slide Wrapped Story) -->
 <img src="assets/wrapped.svg" width="100%" alt="2026 on GitHub — @shivamvault" />
 
 </div>
-
-<br/>
 
 ### Continue building <sub><sup>`most recently updated`</sup></sub>
 
@@ -21,16 +17,12 @@
   <a href="https://github.com/shivamvault/priv"><img src="assets/continue-4.svg" width="24%" alt="priv" /></a>
 </div>
 
-<br/>
-
 <div align="center">
 
 <!-- 4. 90-Day Contribution Activity -->
 <img src="assets/activity.svg" width="100%" alt="Contribution Activity — @shivamvault" />
 
 </div>
-
-<br/>
 
 ### The city I built this year
 
@@ -40,8 +32,6 @@
 <img src="assets/city.svg" width="100%" alt="Contribution City — @shivamvault" />
 
 </div>
-
-<br/>
 
 ---
 
@@ -70,8 +60,6 @@
 <a href="https://www.instagram.com/ocdec/">
   <img src="https://img.shields.io/badge/OCDEC-%40ocdec-0B0B0D?style=for-the-badge&logo=instagram&logoColor=C8FF00" alt="Instagram OCDEC" />
 </a>
-
-<br/><br/>
 
 <sub>Crafted with custom SVGs &amp; automated via GitHub Actions · <b>Lucknow, India</b></sub>
 
