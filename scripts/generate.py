@@ -1028,32 +1028,7 @@ def render_techstack() -> str:
             f'</g>'
         )
 
-    # 12s cycle: Lights ON (0%..62%), Pull string tugs & turns OFF (62%..66%), Lights OFF (66%..92%), Pull string tugs & turns ON (92%..96%)
-    anim_css = """
-      .light-on { animation: lightToggle 12s ease-in-out infinite; }
-      .dark-veil { animation: veilToggle 12s ease-in-out infinite; }
-      .pull-cord { animation: cordPull 12s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
-      @keyframes lightToggle {
-        0%, 60%  { opacity: 1; }
-        65%, 91% { opacity: 0.06; }
-        96%, 100%{ opacity: 1; }
-      }
-      @keyframes veilToggle {
-        0%, 60%  { opacity: 0; }
-        65%, 91% { opacity: 0.68; }
-        96%, 100%{ opacity: 0; }
-      }
-      @keyframes cordPull {
-        0%, 57%  { transform: translateY(0px); }
-        61%      { transform: translateY(15px); }
-        65%, 88% { transform: translateY(0px); }
-        92%      { transform: translateY(15px); }
-        96%, 100%{ transform: translateY(0px); }
-      }
-    """
-
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
-  <style>{anim_css}</style>
   <defs>
     <clipPath id="techClip">
       <rect width="{W}" height="{H}" rx="14"/>
@@ -1085,29 +1060,14 @@ def render_techstack() -> str:
     <!-- Logo-Only 5x3 Grid -->
     {"".join(tiles_svg)}
 
-    <!-- Lights-Off Mood Veil -->
-    <rect class="dark-veil" x="0" y="96" width="{W}" height="{H - 96}" fill="#030509"/>
-
-    <!-- Top Volumetric Spotlight Cone (behind lamp shade, over tiles) -->
-    <g class="light-on">
-      <polygon points="430,36 470,36 860,365 40,365" fill="url(#topBeam)"/>
-      <circle cx="450" cy="40" r="46" fill="url(#bulbGlow)"/>
-    </g>
+    <!-- Top Volumetric Spotlight Cone (Always On) -->
+    <polygon points="430,36 470,36 860,365 40,365" fill="url(#topBeam)"/>
+    <circle cx="450" cy="40" r="46" fill="url(#bulbGlow)"/>
 
     <!-- Overhead Pendant Lamp Fixture (Top Center) -->
     <line x1="450" y1="0" x2="450" y2="20" stroke="#475569" stroke-width="2.5"/>
     <path d="M424 36 C424 20, 476 20, 476 36 Z" fill="#1E293B" stroke="#94A3B8" stroke-opacity="0.45" stroke-width="1.2"/>
-    <circle class="light-on" cx="450" cy="39" r="7" fill="#FEF08A"/>
-    <circle cx="450" cy="39" r="7" fill="#334155" fill-opacity="0.3"/>
-
-    <!-- Pull String & Tassel Knob (Next to Lamp) -->
-    <g class="pull-cord">
-      <line x1="474" y1="30" x2="474" y2="86" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="2.5 2"/>
-      <circle cx="474" cy="48" r="1.8" fill="#CBD5E1"/>
-      <circle cx="474" cy="62" r="1.8" fill="#CBD5E1"/>
-      <circle cx="474" cy="76" r="1.8" fill="#CBD5E1"/>
-      <rect x="469.5" y="86" width="9" height="13" rx="4.5" fill="#FBBF24" stroke="#FEF08A" stroke-width="1"/>
-    </g>
+    <circle cx="450" cy="39" r="7" fill="#FEF08A"/>
 
     <!-- Outer Border -->
     <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FBBF24" stroke-opacity="0.24"/>
