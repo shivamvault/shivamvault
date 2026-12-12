@@ -185,6 +185,13 @@ def load_profile_data() -> dict[str, Any]:
     if avatar_path.exists():
         avatar_b64 = base64.b64encode(avatar_path.read_bytes()).decode("ascii")
 
+    hero_photo_path = ASSETS / "hero-photo.jpg"
+    hero_photo_b64 = (
+        base64.b64encode(hero_photo_path.read_bytes()).decode("ascii")
+        if hero_photo_path.exists()
+        else avatar_b64
+    )
+
     weeks = data["contributionsCollection"]["contributionCalendar"]["weeks"]
     all_days = [d for w in weeks for d in w["contributionDays"]]
     all_days.sort(key=lambda d: d["date"])
@@ -246,6 +253,7 @@ def load_profile_data() -> dict[str, Any]:
         "name": (data.get("name") or "Shivam Ch").upper(),
         "login": USERNAME,
         "avatar_b64": avatar_b64,
+        "hero_photo_b64": hero_photo_b64,
         "total_contribs": total_contribs,
         "active_days": active_days,
         "busiest_date": busiest["date"],
@@ -309,29 +317,32 @@ def render_welcome() -> str:
     time_str = now_ist.strftime("%I:%M %p IST").lstrip("0")
 
     greetings = [
-        "Welcome",
-        "नमस्ते",
-        "Ciao",
-        "Bonjour",
-        "Hola",
-        "こんにちは",
-        "안녕하세요",
-        "Hallo",
-        "Olá",
-        "Merhaba",
-        "Привет",
-        "مرحبا",
-        "Salve",
-        "Sawubona",
+        ("Welcome",  "#0B0F19", "#1E1B4B"),
+        ("नमस्ते",    "#2A1205", "#5C200B"),
+        ("Ciao",     "#06281E", "#0F4C4D"),
+        ("Bonjour",  "#09152B", "#1E3A8A"),
+        ("Hola",     "#2D0A18", "#6B1D45"),
+        ("こんにちは", "#230C2B", "#5B21B6"),
+        ("안녕하세요", "#071E2E", "#0E5A75"),
+        ("Hallo",    "#111827", "#334155"),
+        ("Olá",      "#072617", "#155E34"),
+        ("Merhaba",  "#2E0B0B", "#8C2D12"),
+        ("Привет",   "#091326", "#1D4ED8"),
+        ("مرحبا",    "#261A06", "#5C3808"),
+        ("Salve",    "#1E0B36", "#4F46E5"),
+        ("Sawubona", "#2B1108", "#7C2D12"),
     ]
     n = len(greetings)
     slot = 2.8  # seconds per greeting
     total_dur = n * slot  # 39.2s
     fade_pct = (0.7 / total_dur) * 100  # 0.7s silky cross-fade
 
+    c1_vals = ";".join(g[1] for g in greetings) + ";" + greetings[0][1]
+    c2_vals = ";".join(g[2] for g in greetings) + ";" + greetings[0][2]
+
     styles = []
     texts = []
-    for i, word in enumerate(greetings):
+    for i, (word, _, _) in enumerate(greetings):
         t0 = (i / n) * 100
         t_in = t0 + fade_pct
         t_hold = ((i + 1) / n) * 100 - fade_pct * 0.4
@@ -364,10 +375,13 @@ def render_welcome() -> str:
     {"".join(styles)}
   </style>
   <defs>
-    <linearGradient id="welBg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#0B0B0D"/>
-      <stop offset="50%" stop-color="#141418"/>
-      <stop offset="100%" stop-color="#0B0B0D"/>
+    <linearGradient id="welBg" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="{greetings[0][1]}">
+        <animate attributeName="stop-color" values="{c1_vals}" dur="{total_dur:.1f}s" begin="0s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="{greetings[0][2]}">
+        <animate attributeName="stop-color" values="{c2_vals}" dur="{total_dur:.1f}s" begin="0s" repeatCount="indefinite"/>
+      </stop>
     </linearGradient>
     <linearGradient id="whiteGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#FFFFFF"/>
@@ -400,14 +414,16 @@ def render_hero(p: dict[str, Any]) -> str:
     lime = "#C8FF00"
 
     avatar_tag = ""
-    if p["avatar_b64"]:
+    photo_b64 = p.get("hero_photo_b64") or p.get("avatar_b64")
+    if photo_b64:
         avatar_tag = f'''
   <g clip-path="url(#heroClip)">
-    <image href="data:image/jpeg;base64,{p["avatar_b64"]}" x="455" y="34" width="445" height="341" preserveAspectRatio="xMidYMin slice"/>
-    <!-- Smooth left & bottom fade into dark editorial canvas -->
-    <rect x="440" y="34" width="260" height="341" fill="url(#fadeLeft)"/>
-    <rect x="440" y="245" width="460" height="130" fill="url(#fadeBottom)"/>
-    <rect x="455" y="34" width="445" height="341" fill="url(#vignetteRight)" opacity="0.55"/>
+    <image href="data:image/jpeg;base64,{photo_b64}" x="430" y="0" width="470" height="375" preserveAspectRatio="xMidYMid slice"/>
+    <!-- Smooth left, top & bottom fades into dark editorial canvas -->
+    <rect x="420" y="0" width="240" height="375" fill="url(#fadeLeft)"/>
+    <rect x="420" y="0" width="480" height="68" fill="url(#fadeTop)"/>
+    <rect x="420" y="255" width="480" height="120" fill="url(#fadeBottom)"/>
+    <rect x="430" y="0" width="470" height="375" fill="url(#vignetteRight)" opacity="0.5"/>
   </g>'''
 
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
@@ -422,8 +438,12 @@ def render_hero(p: dict[str, Any]) -> str:
     </linearGradient>
     <linearGradient id="fadeLeft" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#0B0B0D" stop-opacity="1"/>
-      <stop offset="35%" stop-color="#0B0B0D" stop-opacity="0.88"/>
-      <stop offset="75%" stop-color="#0B0B0D" stop-opacity="0.25"/>
+      <stop offset="38%" stop-color="#0B0B0D" stop-opacity="0.88"/>
+      <stop offset="78%" stop-color="#0B0B0D" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fadeTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0B0D" stop-opacity="0.85"/>
       <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="fadeBottom" x1="0" y1="0" x2="0" y2="1">
@@ -431,38 +451,39 @@ def render_hero(p: dict[str, Any]) -> str:
       <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0.95"/>
     </linearGradient>
     <linearGradient id="vignetteRight" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="70%" stop-color="#0B0B0D" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0.85"/>
+      <stop offset="72%" stop-color="#0B0B0D" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0.8"/>
     </linearGradient>
   </defs>
 
   <g clip-path="url(#heroClip)">
     <rect width="{W}" height="{H}" fill="url(#bgGrad)"/>
 
-    <!-- Subtle editorial grid lines -->
-    <line x1="36" y1="42" x2="{W - 36}" y2="42" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
-    <text x="36" y="27" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">@SHIVAMVAULT</text>
-    <text x="450" y="27" text-anchor="middle" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">(PORTFOLIO)</text>
-    <text x="{W - 36}" y="27" text-anchor="end" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">BASED IN LUCKNOW</text>
-
-    <!-- Full-color blended portrait on right -->
+    <!-- Full-color blended portrait on right (full height, behind top bar) -->
     {avatar_tag}
 
-    <!-- Left Editorial Typography -->
-    <rect x="36" y="80" width="11" height="11" fill="{lime}" rx="1.5"/>
-    <text x="56" y="90" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="2.2">HI, I&apos;M</text>
+    <!-- Subtle editorial top bar -->
+    <line x1="36" y1="42" x2="{W - 36}" y2="42" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>
+    <text x="36" y="27" fill="#D4D4D8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">@SHIVAMVAULT</text>
+    <text x="450" y="27" text-anchor="middle" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">(PORTFOLIO)</text>
+    <text x="{W - 36}" y="27" text-anchor="end" fill="#D4D4D8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">BASED IN LUCKNOW</text>
 
-    <!-- Main Bold Display Name -->
-    <text x="34" y="168" fill="#FAFAFA" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="78" font-weight="900" letter-spacing="-2.5">SHIVAM CH</text>
-    <rect x="498" y="152" width="16" height="16" fill="{lime}" rx="2"/>
+    <!-- Left Editorial Typography -->
+    <rect x="36" y="68" width="11" height="11" fill="{lime}" rx="1.5"/>
+    <text x="56" y="78" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="2.2">HI, I&apos;M</text>
+
+    <!-- Main Bold 2-Line Display Name -->
+    <text x="34" y="144" fill="#FAFAFA" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="66" font-weight="900" letter-spacing="-2">SHIVAM</text>
+    <text x="34" y="204" fill="#FAFAFA" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="60" font-weight="900" letter-spacing="-2">CHAUDHARY</text>
+    <rect x="438" y="190" width="14" height="14" fill="{lime}" rx="2"/>
 
     <!-- Outlined Subtitle -->
-    <text x="36" y="222" fill="none" stroke="#E4E4E7" stroke-width="1.6" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="44" font-weight="900" letter-spacing="0.5">FULL-STACK</text>
-    <text x="36" y="268" fill="none" stroke="#E4E4E7" stroke-width="1.6" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="44" font-weight="900" letter-spacing="0.5">DEVELOPER</text>
+    <text x="36" y="256" fill="none" stroke="#E4E4E7" stroke-width="1.5" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="34" font-weight="900" letter-spacing="0.5">FULL-STACK</text>
+    <text x="36" y="294" fill="none" stroke="#E4E4E7" stroke-width="1.5" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="34" font-weight="900" letter-spacing="0.5">DEVELOPER</text>
 
     <!-- Scroll Indicator -->
-    <text x="36" y="338" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.5">(SCROLL)</text>
-    <text x="104" y="339" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">↓</text>
+    <text x="36" y="344" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.5">(SCROLL)</text>
+    <text x="104" y="345" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">↓</text>
 
     <!-- Crisp Outer Border -->
     <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
