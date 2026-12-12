@@ -214,6 +214,18 @@ def load_profile_data() -> dict[str, Any]:
         elif current_streak > 0:
             break
 
+    # Busiest weekday (e.g. Thursdays)
+    weekday_totals: dict[int, int] = {i: 0 for i in range(7)}
+    for d in all_days:
+        try:
+            wd = dt.date.fromisoformat(d["date"]).weekday()
+            weekday_totals[wd] += d["contributionCount"]
+        except Exception:
+            pass
+    best_wd = max(weekday_totals, key=lambda k: weekday_totals[k])
+    wd_names = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"]
+    wd_singular = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
     # Top language across owned repos
     lang_counts: dict[str, int] = {}
     repos = data["repositories"]["nodes"]
@@ -238,6 +250,9 @@ def load_profile_data() -> dict[str, Any]:
         "active_days": active_days,
         "busiest_date": busiest["date"],
         "busiest_count": busiest["contributionCount"],
+        "busiest_weekday_plural": wd_names[best_wd],
+        "busiest_weekday_singular": wd_singular[best_wd],
+        "busiest_weekday_count": weekday_totals[best_wd],
         "longest_streak": longest_streak,
         "longest_end": longest_end,
         "current_streak": current_streak,
@@ -482,28 +497,45 @@ def render_wrapped(p: dict[str, Any]) -> str:
     W, H = 900, 245
     dur = 24  # 4s per slide * 6 slides
 
-    # Language breakdown top 3
-    sorted_langs = sorted(p["lang_counts"].items(), key=lambda kv: kv[1], reverse=True)[:3]
-    lang_summary = " · ".join(f"{name}" for name, _ in sorted_langs) if sorted_langs else p["top_lang"]
+    # Language breakdown top 3 + percentage
+    sorted_langs = sorted(p["lang_counts"].items(), key=lambda kv: kv[1], reverse=True)
+    total_lang_repos = sum(c for _, c in sorted_langs) or 1
+    top_lang_pct = round((sorted_langs[0][1] / total_lang_repos) * 100) if sorted_langs else 100
+    top_lang_code = p["top_lang"][:2].upper()
+    if p["top_lang"].lower() == "typescript":
+        top_lang_code = "TS"
+    elif p["top_lang"].lower() == "javascript":
+        top_lang_code = "JS"
+    elif p["top_lang"].lower() == "python":
+        top_lang_code = "PY"
 
     star_repo = p["top_starred"]
-    star_name = star_repo.get("name", "OCDEC_LIFE")
+    star_name = star_repo.get("name", "OCdec")
     star_count = star_repo.get("stargazerCount", 0)
-    star_lang = (star_repo.get("primaryLanguage") or {}).get("name", "TypeScript")
 
-    # Progress bar segments (6)
+    # Cumulative progress bar segments (6) — all phase-locked to begin="0s"
     seg_w = 132
     seg_gap = 8
     start_x = 32
     bars_svg = []
     for i in range(6):
         bx = start_x + i * (seg_w + seg_gap)
-        delay = i * 4
+        t_start = i / 6.0
+        t_end = (i + 1) / 6.0
+        if i == 0:
+            kt = f"0;{t_end:.4f};0.985;1"
+            vals = f"0;{seg_w};{seg_w};0"
+        elif i < 5:
+            kt = f"0;{t_start:.4f};{t_end:.4f};0.985;1"
+            vals = f"0;0;{seg_w};{seg_w};0"
+        else:
+            kt = f"0;{t_start:.4f};0.985;1"
+            vals = f"0;0;{seg_w};0"
         bars_svg.append(
-            f'<rect x="{bx}" y="18" width="{seg_w}" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.22"/>'
+            f'<rect x="{bx}" y="18" width="{seg_w}" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.28"/>'
             f'<rect x="{bx}" y="18" width="0" height="4" rx="2" fill="#FFFFFF">'
-            f'<animate attributeName="width" values="0;{seg_w};{seg_w};0" keyTimes="0;0.16;0.98;1" '
-            f'dur="{dur}s" begin="{delay}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="width" values="{vals}" keyTimes="{kt}" '
+            f'dur="{dur}s" begin="0s" repeatCount="indefinite"/>'
             f'</rect>'
         )
 
@@ -513,107 +545,111 @@ def render_wrapped(p: dict[str, Any]) -> str:
         avatar_slide1 = f'''
       <defs>
         <clipPath id="wrappedAvatar">
-          <circle cx="755" cy="126" r="68"/>
+          <circle cx="755" cy="128" r="68"/>
         </clipPath>
       </defs>
-      <circle cx="755" cy="126" r="71" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-opacity="0.9"/>
-      <image href="data:image/jpeg;base64,{p["avatar_b64"]}" x="687" y="58" width="136" height="136" clip-path="url(#wrappedAvatar)" preserveAspectRatio="xMidYMid slice"/>'''
+      <circle cx="755" cy="128" r="71" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-opacity="0.92"/>
+      <image href="data:image/jpeg;base64,{p["avatar_b64"]}" x="687" y="60" width="136" height="136" clip-path="url(#wrappedAvatar)" preserveAspectRatio="xMidYMid slice"/>'''
 
-    # Keyframes for 6 slides (each visible 1/6th of 24s = 16.66%)
+    # Smooth background color morphing + silky overlapping slide cross-fades
     slide_styles = """
-      .s1, .s2, .s3, .s4, .s5, .s6 { opacity: 0; }
-      .s1 { animation: sl1 24s infinite; }
-      .s2 { animation: sl2 24s infinite; }
-      .s3 { animation: sl3 24s infinite; }
-      .s4 { animation: sl4 24s infinite; }
-      .s5 { animation: sl5 24s infinite; }
-      .s6 { animation: sl6 24s infinite; }
-      @keyframes sl1 { 0%,14%{opacity:1} 17%,100%{opacity:0} }
-      @keyframes sl2 { 0%,16%{opacity:0} 18%,31%{opacity:1} 34%,100%{opacity:0} }
-      @keyframes sl3 { 0%,33%{opacity:0} 35%,48%{opacity:1} 51%,100%{opacity:0} }
-      @keyframes sl4 { 0%,50%{opacity:0} 52%,64%{opacity:1} 67%,100%{opacity:0} }
-      @keyframes sl5 { 0%,66%{opacity:0} 68%,81%{opacity:1} 84%,100%{opacity:0} }
-      @keyframes sl6 { 0%,83%{opacity:0} 85%,98%{opacity:1} 100%{opacity:0} }
+      .wrap-bg {
+        fill: #0E6F2F;
+        animation: bgShift 24s ease-in-out infinite;
+      }
+      @keyframes bgShift {
+        0%, 13.5%   { fill: #0E6F2F; }
+        17.5%, 30%  { fill: #0A58CA; }
+        34%, 46.5%  { fill: #2563EB; }
+        50.5%, 63%  { fill: #7C3AED; }
+        67%, 79.5%  { fill: #C2410C; }
+        83.5%, 96%  { fill: #C81E1E; }
+        100%        { fill: #0E6F2F; }
+      }
+      .s1, .s2, .s3, .s4, .s5, .s6 { opacity: 0; will-change: opacity, transform; }
+      .s1 { animation: sl1 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .s2 { animation: sl2 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .s3 { animation: sl3 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .s4 { animation: sl4 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .s5 { animation: sl5 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .s6 { animation: sl6 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes sl1 { 0%,13.5%{opacity:1;transform:translateY(0)} 17%{opacity:0;transform:translateY(-6px)} 97%{opacity:0;transform:translateY(6px)} 100%{opacity:1;transform:translateY(0)} }
+      @keyframes sl2 { 0%,14%{opacity:0;transform:translateY(6px)} 17.5%,30%{opacity:1;transform:translateY(0)} 33.5%,100%{opacity:0;transform:translateY(-6px)} }
+      @keyframes sl3 { 0%,30.5%{opacity:0;transform:translateY(6px)} 34%,46.5%{opacity:1;transform:translateY(0)} 50%,100%{opacity:0;transform:translateY(-6px)} }
+      @keyframes sl4 { 0%,47%{opacity:0;transform:translateY(6px)} 50.5%,63%{opacity:1;transform:translateY(0)} 66.5%,100%{opacity:0;transform:translateY(-6px)} }
+      @keyframes sl5 { 0%,63.5%{opacity:0;transform:translateY(6px)} 67%,79.5%{opacity:1;transform:translateY(0)} 83%,100%{opacity:0;transform:translateY(-6px)} }
+      @keyframes sl6 { 0%,80%{opacity:0;transform:translateY(6px)} 83.5%,96%{opacity:1;transform:translateY(0)} 99.5%,100%{opacity:0;transform:translateY(-6px)} }
     """
 
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   <style>{slide_styles}</style>
   <defs>
-    <linearGradient id="wrapBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0D5C2B"/>
-      <stop offset="55%" stop-color="#117335"/>
-      <stop offset="100%" stop-color="#083B1B"/>
-    </linearGradient>
-    <radialGradient id="wrapGlow" cx="0.85" cy="0.25" r="0.6">
-      <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#0D5C2B" stop-opacity="0"/>
+    <radialGradient id="wrapSheen" cx="0.82" cy="0.22" r="0.65">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.12"/>
     </radialGradient>
   </defs>
 
-  <rect width="{W}" height="{H}" rx="14" fill="url(#wrapBg)"/>
-  <rect width="{W}" height="{H}" rx="14" fill="url(#wrapGlow)"/>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#4ADE80" stroke-opacity="0.28"/>
+  <rect class="wrap-bg" width="{W}" height="{H}" rx="14"/>
+  <rect width="{W}" height="{H}" rx="14" fill="url(#wrapSheen)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.18"/>
 
-  <!-- 6 Story Progress Bars -->
+  <!-- 6 Cumulative Story Progress Bars -->
   {"".join(bars_svg)}
 
   <!-- SLIDE 1: Intro -->
   <g class="s1">
-    <text x="36" y="102" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="40" font-weight="900" letter-spacing="-1">2026 on GitHub</text>
-    <text x="36" y="138" fill="#BBF7D0" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="20" font-weight="700">@{_esc(p["login"])}</text>
-    <text x="36" y="170" fill="#DCFCE7" fill-opacity="0.88" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5">A year of building, shipped in 6 slides.</text>
+    <text x="36" y="108" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="42" font-weight="900" letter-spacing="-1">2026 on GitHub</text>
+    <text x="36" y="144" fill="#FFFFFF" fill-opacity="0.92" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="20" font-weight="700">@{_esc(p["login"])}</text>
+    <text x="36" y="176" fill="#FFFFFF" fill-opacity="0.82" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5">A year of building, in a few slides.</text>
     {avatar_slide1}
-    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">1 / 6</text>
+    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.88" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">1 / 6</text>
   </g>
 
   <!-- SLIDE 2: Contributions -->
   <g class="s2">
-    <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">TOTAL CONTRIBUTIONS</text>
-    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="68" font-weight="900" letter-spacing="-2">{p["total_contribs"]}</text>
-    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">contributions across <tspan font-weight="700" fill="#FFFFFF">{p["active_days"]} active days</tspan> in the last year</text>
-    <rect x="640" y="74" width="224" height="106" rx="12" fill="#052E16" fill-opacity="0.55" stroke="#4ADE80" stroke-opacity="0.3"/>
-    <text x="664" y="108" fill="#86EFAC" font-family="ui-monospace, Consolas, monospace" font-size="11.5" letter-spacing="1.5">DAILY AVERAGE</text>
-    <text x="664" y="152" fill="#FFFFFF" font-family="'Segoe UI', sans-serif" font-size="34" font-weight="800">{p["total_contribs"] / 365:.1f} / day</text>
-    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">2 / 6</text>
+    <text x="36" y="128" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="68" font-weight="900" letter-spacing="-2">{p["total_contribs"]}</text>
+    <text x="36" y="164" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">contributions</text>
+    <text x="36" y="192" fill="#FFFFFF" fill-opacity="0.85" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5">Across {p["active_days"]} active days in the last year.</text>
+    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.88" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">2 / 6</text>
   </g>
 
   <!-- SLIDE 3: Top Language -->
   <g class="s3">
-    <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">TOP LANGUAGE</text>
-    <text x="36" y="144" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="58" font-weight="900" letter-spacing="-1.5">{_esc(p["top_lang"])}</text>
-    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="15">Core stack: <tspan font-weight="700" fill="#FFFFFF">{_esc(lang_summary)}</tspan></text>
-    <rect x="640" y="74" width="224" height="106" rx="12" fill="#052E16" fill-opacity="0.55" stroke="#4ADE80" stroke-opacity="0.3"/>
-    <text x="664" y="108" fill="#86EFAC" font-family="ui-monospace, Consolas, monospace" font-size="11.5" letter-spacing="1.5">PUBLIC REPOS</text>
-    <text x="664" y="152" fill="#FFFFFF" font-family="'Segoe UI', sans-serif" font-size="34" font-weight="800">{len(p["repos"])} shipped</text>
-    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">3 / 6</text>
+    <text x="36" y="128" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="56" font-weight="900" letter-spacing="-1.5">{_esc(p["top_lang"])}</text>
+    <text x="36" y="164" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">was my top language</text>
+    <text x="36" y="192" fill="#FFFFFF" fill-opacity="0.85" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5">{top_lang_pct}% of my primary repositories.</text>
+    <rect x="708" y="64" width="144" height="132" rx="14" fill="#FFFFFF" fill-opacity="0.94"/>
+    <text x="780" y="154" text-anchor="middle" fill="#2563EB" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="64" font-weight="900" letter-spacing="-2">{_esc(top_lang_code)}</text>
+    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.88" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">3 / 6</text>
   </g>
 
   <!-- SLIDE 4: Busiest Day -->
   <g class="s4">
-    <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">BUSIEST DAY</text>
-    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="66" font-weight="900" letter-spacing="-2">{p["busiest_count"]} commits</text>
-    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">Peak output recorded on <tspan font-weight="700" fill="#FFFFFF">{_esc(_fmt_date(p["busiest_date"]))}</tspan></text>
-    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">4 / 6</text>
+    <text x="36" y="128" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="58" font-weight="900" letter-spacing="-1.5">{_esc(p["busiest_weekday_plural"])}</text>
+    <text x="36" y="164" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">were my busiest day</text>
+    <text x="36" y="192" fill="#FFFFFF" fill-opacity="0.85" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5">{p["busiest_weekday_count"]} contributions landed on a {_esc(p["busiest_weekday_singular"])} (peak: {p["busiest_count"]}).</text>
+    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.88" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">4 / 6</text>
   </g>
 
   <!-- SLIDE 5: Longest Streak -->
   <g class="s5">
-    <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">LONGEST STREAK</text>
-    <text x="36" y="146" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="66" font-weight="900" letter-spacing="-2">{p["longest_streak"]} days</text>
-    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">Unbroken daily shipping · Current streak: <tspan font-weight="700" fill="#FFFFFF">{p["current_streak"]}d</tspan></text>
-    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">5 / 6</text>
+    <text x="36" y="128" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="62" font-weight="900" letter-spacing="-1.8">{p["longest_streak"]} days</text>
+    <text x="36" y="164" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">my longest streak</text>
+    <text x="36" y="192" fill="#FFFFFF" fill-opacity="0.85" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5">Showing up, day after day. Current streak: {p["current_streak"]}d.</text>
+    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.88" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">5 / 6</text>
   </g>
 
   <!-- SLIDE 6: Most Starred Project -->
   <g class="s6">
-    <text x="36" y="72" fill="#BBF7D0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2">MOST STARRED PROJECT</text>
-    <text x="36" y="142" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="52" font-weight="900" letter-spacing="-1">{_esc(star_name)}</text>
-    <text x="36" y="180" fill="#DCFCE7" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">★ {star_count} stars · Primary language: <tspan font-weight="700" fill="#FFFFFF">{_esc(star_lang)}</tspan></text>
-    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">6 / 6</text>
+    <text x="36" y="128" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="56" font-weight="900" letter-spacing="-1.5">{_esc(star_name)}</text>
+    <text x="36" y="164" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">my most-starred project · ★ {star_count}</text>
+    <text x="36" y="192" fill="#FFFFFF" fill-opacity="0.85" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5">Built in the open.</text>
+    <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.88" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">6 / 6</text>
   </g>
 
   <!-- Footer handle -->
-  <text x="36" y="{H - 22}" fill="#BBF7D0" fill-opacity="0.8" font-family="ui-monospace, Consolas, monospace" font-size="12">github.com/{_esc(p["login"])}</text>
+  <text x="36" y="{H - 22}" fill="#FFFFFF" fill-opacity="0.72" font-family="ui-monospace, Consolas, monospace" font-size="12">@{_esc(p["login"])}</text>
 </svg>'''
     return svg
 
