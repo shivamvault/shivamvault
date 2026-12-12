@@ -396,29 +396,24 @@ def render_welcome() -> str:
 # ---------------------------------------------------------------------------
 
 def render_hero(p: dict[str, Any]) -> str:
-    W, H = 900, 420
+    W, H = 900, 375
     lime = "#C8FF00"
-    ticker_items = "✦  TYPESCRIPT  ✦  PYTHON  ✦  JAVASCRIPT  ✦  REACT  ✦  NEXT.JS  ✦  NODE.JS  ✦  HTML  ✦  CSS  ✦  SYSTEMS  "
-    ticker_full = ticker_items * 4
 
     avatar_tag = ""
     if p["avatar_b64"]:
         avatar_tag = f'''
   <g clip-path="url(#heroClip)">
-    <image href="data:image/jpeg;base64,{p["avatar_b64"]}" x="455" y="34" width="445" height="355" preserveAspectRatio="xMidYMin slice"/>
+    <image href="data:image/jpeg;base64,{p["avatar_b64"]}" x="455" y="34" width="445" height="341" preserveAspectRatio="xMidYMin slice"/>
     <!-- Smooth left & bottom fade into dark editorial canvas -->
-    <rect x="440" y="34" width="260" height="355" fill="url(#fadeLeft)"/>
-    <rect x="440" y="260" width="460" height="130" fill="url(#fadeBottom)"/>
-    <rect x="455" y="34" width="445" height="355" fill="url(#vignetteRight)" opacity="0.55"/>
+    <rect x="440" y="34" width="260" height="341" fill="url(#fadeLeft)"/>
+    <rect x="440" y="245" width="460" height="130" fill="url(#fadeBottom)"/>
+    <rect x="455" y="34" width="445" height="341" fill="url(#vignetteRight)" opacity="0.55"/>
   </g>'''
 
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   <defs>
     <clipPath id="heroClip">
       <rect x="0" y="0" width="{W}" height="{H}" rx="14"/>
-    </clipPath>
-    <clipPath id="tickerClip">
-      <rect x="0" y="{H - 46}" width="{W}" height="46"/>
     </clipPath>
     <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0B0B0D"/>
@@ -465,22 +460,9 @@ def render_hero(p: dict[str, Any]) -> str:
     <text x="36" y="222" fill="none" stroke="#E4E4E7" stroke-width="1.6" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="44" font-weight="900" letter-spacing="0.5">FULL-STACK</text>
     <text x="36" y="268" fill="none" stroke="#E4E4E7" stroke-width="1.6" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="44" font-weight="900" letter-spacing="0.5">DEVELOPER</text>
 
-    <!-- Custom Tagline Pill -->
-    <rect x="36" y="286" width="234" height="24" rx="4" fill="#18181B" stroke="{lime}" stroke-opacity="0.45" stroke-width="1"/>
-    <text x="48" y="302" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.4">// SYSTEMS &amp; STARTUPS</text>
-
     <!-- Scroll Indicator -->
-    <text x="36" y="348" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.5">(SCROLL)</text>
-    <text x="104" y="349" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">↓</text>
-
-    <!-- Bottom Acid-Lime Animated Marquee Bar -->
-    <rect x="0" y="{H - 46}" width="{W}" height="46" fill="{lime}"/>
-    <g clip-path="url(#tickerClip)">
-      <g>
-        <animateTransform attributeName="transform" type="translate" from="0 0" to="-920 0" dur="18s" repeatCount="indefinite"/>
-        <text x="0" y="{H - 16}" fill="#09090B" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="19" font-weight="900" letter-spacing="1.5">{_esc(ticker_full)}</text>
-      </g>
-    </g>
+    <text x="36" y="338" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.5">(SCROLL)</text>
+    <text x="104" y="339" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">↓</text>
 
     <!-- Crisp Outer Border -->
     <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
