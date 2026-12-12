@@ -474,8 +474,8 @@ def render_hero(p: dict[str, Any]) -> str:
 
     <!-- Main Bold 2-Line Display Name -->
     <text x="34" y="144" fill="#FAFAFA" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="66" font-weight="900" letter-spacing="-2">SHIVAM</text>
-    <text x="34" y="204" fill="#FAFAFA" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="60" font-weight="900" letter-spacing="-2">CHAUDHARY</text>
-    <rect x="438" y="190" width="14" height="14" fill="{lime}" rx="2"/>
+    <text x="34" y="202" fill="#FAFAFA" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="56" font-weight="900" letter-spacing="-1.8">CHAUDHARY</text>
+    <rect x="432" y="188" width="14" height="14" fill="{lime}" rx="2"/>
 
     <!-- Outlined Subtitle -->
     <text x="36" y="256" fill="none" stroke="#E4E4E7" stroke-width="1.5" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="34" font-weight="900" letter-spacing="0.5">FULL-STACK</text>
