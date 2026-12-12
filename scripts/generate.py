@@ -962,6 +962,160 @@ def render_city(p: dict[str, Any]) -> str:
 
 
 # ---------------------------------------------------------------------------
+# 6. Tech Stack Showcase (Logos Only · Overhead Lamp · Pull-String Toggle)
+# ---------------------------------------------------------------------------
+
+def _tech_icons() -> list[tuple[str, str]]:
+    """Returns 15 (accent_color, inner_svg_at_0_0_to_32_32) logo-only tuples."""
+    return [
+        # 1. HTML5
+        ("#E34F26", '<path d="M5 3h22l-2 22-9 3-9-3L5 3z" fill="#E34F26"/><path d="M16 5v21.2l7.2-2.4L24.8 5H16z" fill="#EF652A"/><path d="M16 11H10.5l.4 4.2H16v3.4h-4.7l.3 3.2L16 23v3.2l-6.6-2-.8-9.2h-.1L8 8.2h8V11z" fill="#EBEBEB"/><path d="M16 11v-2.8h7.6l-.3 2.8H16zm0 4.2h5.2l-.5 5.4-4.7 1.4v3.2l6.6-2 .9-10.8H16v2.8z" fill="#FFF"/>'),
+        # 2. CSS3
+        ("#1572B6", '<path d="M5 3h22l-2 22-9 3-9-3L5 3z" fill="#1572B6"/><path d="M16 5v21.2l7.2-2.4L24.8 5H16z" fill="#33A9DC"/><path d="M9.5 8.2H16V11h-3.6l.2 2.4H16v2.8h-5.8l-.7-8zm.9 10.2h2.8l.2 2.2 2.6.8v3l-5.2-1.6-.4-4.4z" fill="#EBEBEB"/><path d="M16 8.2h6.8l-.7 8H16v-2.8h3.5l.2-2.4H16V8.2zm0 8h5.7l-.6 6.6L16 24.4v-3l2.7-.8.3-2.6H16v-1.8z" fill="#FFF"/>'),
+        # 3. JavaScript
+        ("#F7DF1E", '<rect x="3" y="3" width="26" height="26" rx="4" fill="#F7DF1E"/><text x="25" y="25" text-anchor="end" fill="#09090B" font-family="\'Arial Black\', sans-serif" font-size="14" font-weight="900">JS</text>'),
+        # 4. TypeScript
+        ("#3178C6", '<rect x="3" y="3" width="26" height="26" rx="4" fill="#3178C6"/><text x="25" y="25" text-anchor="end" fill="#FFFFFF" font-family="\'Arial Black\', sans-serif" font-size="14" font-weight="900">TS</text>'),
+        # 5. React
+        ("#61DAFB", '<circle cx="16" cy="16" r="2.8" fill="#61DAFB"/><g fill="none" stroke="#61DAFB" stroke-width="1.6"><ellipse cx="16" cy="16" rx="12.5" ry="4.8"/><ellipse cx="16" cy="16" rx="12.5" ry="4.8" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="12.5" ry="4.8" transform="rotate(120 16 16)"/></g>'),
+        # 6. Next.js
+        ("#E4E4E7", '<circle cx="16" cy="16" r="13" fill="#09090B" stroke="#E4E4E7" stroke-width="1.5"/><path d="M11.5 21.5V10.5l10.2 12.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="20.5" y1="10.5" x2="20.5" y2="18.2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>'),
+        # 7. Tailwind CSS
+        ("#38BDF8", '<path d="M16 9c-3.7 0-6 1.8-7 5.5 1.4-1.8 3-2.5 4.9-2 1.1.3 1.8 1.1 2.7 2 1.4 1.4 3 3 6.4 3 3.7 0 6-1.8 7-5.5-1.4 1.8-3 2.5-4.9 2-1.1-.3-1.8-1.1-2.7-2C21 10.6 19.4 9 16 9zm-7 8.5c-3.7 0-6 1.8-7 5.5 1.4-1.8 3-2.5 4.9-2 1.1.3 1.8 1.1 2.7 2 1.4 1.4 3 3 6.4 3 3.7 0 6-1.8 7-5.5-1.4 1.8-3 2.5-4.9 2-1.1-.3-1.8-1.1-2.7-2-1.4-1.4-3-3-6.4-3z" transform="scale(0.9) translate(2 2)" fill="#38BDF8"/>'),
+        # 8. Node.js
+        ("#5FA04E", '<polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="none" stroke="#5FA04E" stroke-width="2.2"/><text x="16" y="19.5" text-anchor="middle" fill="#5FA04E" font-family="\'Arial Black\', sans-serif" font-size="10.5" font-weight="900">JS</text>'),
+        # 9. Python
+        ("#3776AB", '<path d="M15.8 4c-5.2 0-4.9 2.3-4.9 2.3v2.4h5v.7H8.9S5.5 9 5.5 14.3s3 5.1 3 5.1h1.8v-2.5s-.1-3 2.9-3h5.1s2.8 0 2.8-2.7V6.8S21.5 4 15.8 4zm-2.8 1.6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" fill="#3776AB"/><path d="M16.2 28c5.2 0 4.9-2.3 4.9-2.3v-2.4h-5v-.7h7s3.4.4 3.4-4.9-3-5.1-3-5.1h-1.8v2.5s.1 3-2.9 3h-5.1s-2.8 0-2.8 2.7v4.4S10.5 28 16.2 28zm2.8-1.6a1 1 0 1 1 0-2 1 1 0 0 1 0 2z" fill="#FFD43B"/>'),
+        # 10. SQL / Database
+        ("#38BDF8", '<ellipse cx="16" cy="8" rx="9.5" ry="3.5" fill="none" stroke="#38BDF8" stroke-width="2"/><path d="M6.5 8v16c0 1.9 4.3 3.5 9.5 3.5s9.5-1.6 9.5-3.5V8" fill="none" stroke="#38BDF8" stroke-width="2"/><path d="M6.5 13.5c0 1.9 4.3 3.5 9.5 3.5s9.5-1.6 9.5-3.5" fill="none" stroke="#38BDF8" stroke-width="1.8"/><path d="M6.5 19c0 1.9 4.3 3.5 9.5 3.5s9.5-1.6 9.5-3.5" fill="none" stroke="#38BDF8" stroke-width="1.8"/>'),
+        # 11. Git
+        ("#F05032", '<rect x="6.5" y="6.5" width="19" height="19" rx="3" transform="rotate(45 16 16)" fill="#F05032"/><line x1="12.5" y1="9.5" x2="19.5" y2="16.5" stroke="#FFF" stroke-width="2" stroke-linecap="round"/><line x1="16" y1="13" x2="16" y2="21.5" stroke="#FFF" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="13" r="2" fill="#FFF"/><circle cx="19.5" cy="16.5" r="2" fill="#FFF"/><circle cx="16" cy="21.5" r="2" fill="#FFF"/>'),
+        # 12. GitHub
+        ("#F0F6FC", '<path d="M16 3.2C9 3.2 3.4 8.9 3.4 16c0 5.7 3.6 10.5 8.6 12.2.6.1.9-.3.9-.6v-2.2c-3.5.8-4.2-1.5-4.2-1.5-.6-1.5-1.4-1.9-1.4-1.9-1.1-.8.1-.8.1-.8 1.3.1 1.9 1.3 1.9 1.3 1.1 2 3 1.4 3.7 1.1.1-.8.4-1.4.8-1.7-2.8-.3-5.7-1.4-5.7-6.4 0-1.4.5-2.6 1.3-3.5-.1-.3-.6-1.6.1-3.4 0 0 1.1-.4 3.5 1.3 1-.3 2.1-.4 3.2-.4s2.2.1 3.2.4c2.4-1.7 3.5-1.3 3.5-1.3.7 1.8.2 3.1.1 3.4.8.9 1.3 2.1 1.3 3.5 0 5-2.9 6.1-5.8 6.4.5.4.9 1.2.9 2.4v3.5c0 .3.2.7.9.6 5-1.7 8.6-6.5 8.6-12.2 0-7.1-5.6-12.8-12.6-12.8z" fill="#F0F6FC"/>'),
+        # 13. Vercel
+        ("#FFFFFF", '<polygon points="16,5 28,26 4,26" fill="#FFFFFF"/>'),
+        # 14. Docker
+        ("#2496ED", '<rect x="13" y="8" width="3.5" height="3.2" fill="#2496ED"/><rect x="17.2" y="8" width="3.5" height="3.2" fill="#2496ED"/><rect x="8.8" y="12" width="3.5" height="3.2" fill="#2496ED"/><rect x="13" y="12" width="3.5" height="3.2" fill="#2496ED"/><rect x="17.2" y="12" width="3.5" height="3.2" fill="#2496ED"/><path d="M4.5 16.5h20.5c1.5 0 2.5-.6 3.2-1.5.5 1.2.4 3-.8 4.6-1.8 2.4-4.6 3.9-9.4 3.9-6.2 0-11-3.1-13.5-7z" fill="#2496ED"/>'),
+        # 15. Figma
+        ("#A259FF", '<path d="M12.5 4h3.5v7.5h-3.5a3.75 3.75 0 1 1 0-7.5z" fill="#F24E1E"/><path d="M16 4h3.5a3.75 3.75 0 1 1 0 7.5H16V4z" fill="#FF7262"/><path d="M16 15.25a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 1 1-7.5 0z" fill="#1ABCFE"/><path d="M8.75 15.25A3.75 3.75 0 0 1 12.5 11.5H16v7.5h-3.5a3.75 3.75 0 0 1-3.75-3.75z" fill="#A259FF"/><path d="M8.75 22.75A3.75 3.75 0 0 1 12.5 19H16v3.75a3.75 3.75 0 1 1-7.25 0z" fill="#0ACF83"/>'),
+    ]
+
+
+def render_techstack() -> str:
+    W, H = 900, 365
+    icons = _tech_icons()
+
+    # 5 cols x 3 rows grid
+    cols, rows = 5, 3
+    tile_w, tile_h = 138, 66
+    gap_x, gap_y = 18, 16
+    grid_w = cols * tile_w + (cols - 1) * gap_x  # 762
+    start_x = (W - grid_w) / 2  # 69
+    start_y = 114
+
+    tiles_svg: list[str] = []
+    for idx, (accent, icon_inner) in enumerate(icons):
+        r = idx // cols
+        c = idx % cols
+        tx = start_x + c * (tile_w + gap_x)
+        ty = start_y + r * (tile_h + gap_y)
+        ix = tx + (tile_w - 32) / 2
+        iy = ty + (tile_h - 32) / 2
+        tiles_svg.append(
+            f'<g>'
+            f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{tile_w}" height="{tile_h}" rx="10" fill="#111622" fill-opacity="0.88" stroke="{accent}" stroke-opacity="0.32" stroke-width="1.2"/>'
+            f'<g transform="translate({ix:.1f}, {iy:.1f})">{icon_inner}</g>'
+            f'</g>'
+        )
+
+    # 12s cycle: Lights ON (0%..62%), Pull string tugs & turns OFF (62%..66%), Lights OFF (66%..92%), Pull string tugs & turns ON (92%..96%)
+    anim_css = """
+      .light-on { animation: lightToggle 12s ease-in-out infinite; }
+      .dark-veil { animation: veilToggle 12s ease-in-out infinite; }
+      .pull-cord { animation: cordPull 12s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes lightToggle {
+        0%, 60%  { opacity: 1; }
+        65%, 91% { opacity: 0.06; }
+        96%, 100%{ opacity: 1; }
+      }
+      @keyframes veilToggle {
+        0%, 60%  { opacity: 0; }
+        65%, 91% { opacity: 0.68; }
+        96%, 100%{ opacity: 0; }
+      }
+      @keyframes cordPull {
+        0%, 57%  { transform: translateY(0px); }
+        61%      { transform: translateY(15px); }
+        65%, 88% { transform: translateY(0px); }
+        92%      { transform: translateY(15px); }
+        96%, 100%{ transform: translateY(0px); }
+      }
+    """
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+  <style>{anim_css}</style>
+  <defs>
+    <clipPath id="techClip">
+      <rect width="{W}" height="{H}" rx="14"/>
+    </clipPath>
+    <linearGradient id="techBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0E17"/>
+      <stop offset="100%" stop-color="#070910"/>
+    </linearGradient>
+    <linearGradient id="topBeam" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="#FBBF24" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="bulbGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#F59E0B" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <g clip-path="url(#techClip)">
+    <rect width="{W}" height="{H}" fill="url(#techBg)"/>
+
+    <!-- Header -->
+    <text x="69" y="42" fill="#FBBF24" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.8">// TECH ARSENAL</text>
+    <text x="69" y="74" fill="#F8FAFC" font-family="'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="800" letter-spacing="-0.6">Tools I build with</text>
+    <text x="{W - 69}" y="42" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" letter-spacing="1.6">15 TECHNOLOGIES</text>
+
+    <!-- Logo-Only 5x3 Grid -->
+    {"".join(tiles_svg)}
+
+    <!-- Lights-Off Mood Veil -->
+    <rect class="dark-veil" x="0" y="96" width="{W}" height="{H - 96}" fill="#030509"/>
+
+    <!-- Top Volumetric Spotlight Cone (behind lamp shade, over tiles) -->
+    <g class="light-on">
+      <polygon points="430,36 470,36 860,365 40,365" fill="url(#topBeam)"/>
+      <circle cx="450" cy="40" r="46" fill="url(#bulbGlow)"/>
+    </g>
+
+    <!-- Overhead Pendant Lamp Fixture (Top Center) -->
+    <line x1="450" y1="0" x2="450" y2="20" stroke="#475569" stroke-width="2.5"/>
+    <path d="M424 36 C424 20, 476 20, 476 36 Z" fill="#1E293B" stroke="#94A3B8" stroke-opacity="0.45" stroke-width="1.2"/>
+    <circle class="light-on" cx="450" cy="39" r="7" fill="#FEF08A"/>
+    <circle cx="450" cy="39" r="7" fill="#334155" fill-opacity="0.3"/>
+
+    <!-- Pull String & Tassel Knob (Next to Lamp) -->
+    <g class="pull-cord">
+      <line x1="474" y1="30" x2="474" y2="86" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="2.5 2"/>
+      <circle cx="474" cy="48" r="1.8" fill="#CBD5E1"/>
+      <circle cx="474" cy="62" r="1.8" fill="#CBD5E1"/>
+      <circle cx="474" cy="76" r="1.8" fill="#CBD5E1"/>
+      <rect x="469.5" y="86" width="9" height="13" rx="4.5" fill="#FBBF24" stroke="#FEF08A" stroke-width="1"/>
+    </g>
+
+    <!-- Outer Border -->
+    <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FBBF24" stroke-opacity="0.24"/>
+  </g>
+</svg>'''
+
+
+# ---------------------------------------------------------------------------
 # Main Entrypoint
 # ---------------------------------------------------------------------------
 
@@ -972,6 +1126,7 @@ def main() -> None:
     (ASSETS / "welcome.svg").write_text(render_welcome(), encoding="utf-8")
     (ASSETS / "hero.svg").write_text(render_hero(profile), encoding="utf-8")
     (ASSETS / "wrapped.svg").write_text(render_wrapped(profile), encoding="utf-8")
+    (ASSETS / "techstack.svg").write_text(render_techstack(), encoding="utf-8")
     (ASSETS / "activity.svg").write_text(render_activity(profile), encoding="utf-8")
     (ASSETS / "city.svg").write_text(render_city(profile), encoding="utf-8")
 
