@@ -854,10 +854,14 @@ def render_activity(p: dict[str, Any]) -> str:
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   <defs>
     <linearGradient id="actBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#060D1A"/>
-      <stop offset="55%" stop-color="#081426"/>
-      <stop offset="100%" stop-color="#050B16"/>
+      <stop offset="0%" stop-color="#0B1F3A"/>
+      <stop offset="55%" stop-color="#103158"/>
+      <stop offset="100%" stop-color="#07172C"/>
     </linearGradient>
+    <radialGradient id="actGlow" cx="0.82" cy="0.25" r="0.6">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0B1F3A" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.32"/>
       <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
@@ -872,7 +876,8 @@ def render_activity(p: dict[str, Any]) -> str:
   </defs>
 
   <rect width="{W}" height="{H}" rx="14" fill="url(#actBg)"/>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#1E3A5F" stroke-opacity="0.8"/>
+  <rect width="{W}" height="{H}" rx="14" fill="url(#actGlow)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#38BDF8" stroke-opacity="0.32"/>
 
   <!-- Header -->
   <text x="34" y="30" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">CONTRIBUTION ACTIVITY · @{_esc(p["login"].upper())}</text>
