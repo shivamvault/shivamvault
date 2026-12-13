@@ -25,9 +25,9 @@
     </radialGradient>
   </defs>
 
-  <rect width="900" height="316" rx="14" fill="url(#techGrad)"/>
-  <rect width="900" height="316" rx="14" fill="url(#techSheen)"/>
-  <rect x="0.5" y="0.5" width="899" height="315" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.18"/>
+  <rect width="900" height="316" rx="16" fill="url(#techGrad)"/>
+  <rect width="900" height="316" rx="16" fill="url(#techSheen)"/>
+  <rect x="0.5" y="0.5" width="899" height="315" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.18"/>
 
   <!-- 4 Cumulative Category Progress Bars -->
   <rect x="36" y="18" width="198" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.26"/><rect x="36" y="18" width="0" height="4" rx="2" fill="#FFFFFF"><animate attributeName="width" values="0;198;198;0" keyTimes="0;0.2500;0.985;1" dur="24s" begin="0s" repeatCount="indefinite"/></rect><rect x="246" y="18" width="198" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.26"/><rect x="246" y="18" width="0" height="4" rx="2" fill="#FFFFFF"><animate attributeName="width" values="0;0;198;198;0" keyTimes="0;0.2500;0.5000;0.985;1" dur="24s" begin="0s" repeatCount="indefinite"/></rect><rect x="456" y="18" width="198" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.26"/><rect x="456" y="18" width="0" height="4" rx="2" fill="#FFFFFF"><animate attributeName="width" values="0;0;198;198;0" keyTimes="0;0.5000;0.7500;0.985;1" dur="24s" begin="0s" repeatCount="indefinite"/></rect><rect x="666" y="18" width="198" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.26"/><rect x="666" y="18" width="0" height="4" rx="2" fill="#FFFFFF"><animate attributeName="width" values="0;0;198;0" keyTimes="0;0.7500;0.985;1" dur="24s" begin="0s" repeatCount="indefinite"/></rect>

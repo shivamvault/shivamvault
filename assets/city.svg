@@ -11,9 +11,9 @@
     </radialGradient>
   </defs>
 
-  <rect width="900" height="355" rx="14" fill="url(#cityBg)"/>
-  <rect width="900" height="355" rx="14" fill="url(#cityGlow)"/>
-  <rect x="0.5" y="0.5" width="899" height="354" rx="14" fill="none" stroke="#2DD4BF" stroke-opacity="0.35"/>
+  <rect width="900" height="355" rx="16" fill="url(#cityBg)"/>
+  <rect width="900" height="355" rx="16" fill="url(#cityGlow)"/>
+  <rect x="0.5" y="0.5" width="899" height="354" rx="16" fill="none" stroke="#2DD4BF" stroke-opacity="0.35"/>
 
   <!-- Twinkling skyline stars -->
   <g fill="#99F6E4">

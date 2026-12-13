@@ -310,11 +310,12 @@ def _esc(text: str) -> str:
 # ---------------------------------------------------------------------------
 
 def render_welcome() -> str:
-    W, H = 900, 72
+    W, H = 900, 74
     ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
     now_ist = dt.datetime.now(ist)
     date_day_str = now_ist.strftime("%a · %b %d, %Y").upper()
     time_str = now_ist.strftime("%I:%M %p IST").lstrip("0")
+    clock_x = W - 36 - len(time_str) * 9.5 - 24
 
     greetings = [
         ("Welcome",  "#0B0F19", "#1E1B4B"),
@@ -390,35 +391,35 @@ def render_welcome() -> str:
     </linearGradient>
   </defs>
 
-  <rect width="{W}" height="{H}" rx="12" fill="url(#welBg)"/>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <rect width="{W}" height="{H}" rx="16" fill="url(#welBg)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.16"/>
 
   <!-- Subtle floating sparkle doodles -->
   <g fill="#FFFFFF" fill-opacity="0.22">
-    <text x="230" y="22" font-size="10">✦<animate attributeName="opacity" values="0.15;0.55;0.15" dur="4s" repeatCount="indefinite"/></text>
-    <text x="670" y="58" font-size="9">✦<animate attributeName="opacity" values="0.2;0.6;0.2" dur="3.4s" begin="1s" repeatCount="indefinite"/></text>
-    <circle cx="275" cy="54" r="1.5"><animate attributeName="opacity" values="0.1;0.45;0.1" dur="5s" repeatCount="indefinite"/></circle>
+    <text x="235" y="22" font-size="10">✦<animate attributeName="opacity" values="0.15;0.55;0.15" dur="4s" repeatCount="indefinite"/></text>
+    <text x="665" y="60" font-size="9">✦<animate attributeName="opacity" values="0.2;0.6;0.2" dur="3.4s" begin="1s" repeatCount="indefinite"/></text>
+    <circle cx="275" cy="56" r="1.5"><animate attributeName="opacity" values="0.1;0.45;0.1" dur="5s" repeatCount="indefinite"/></circle>
     <circle cx="625" cy="18" r="1.5"><animate attributeName="opacity" values="0.1;0.45;0.1" dur="4.5s" begin="0.8s" repeatCount="indefinite"/></circle>
   </g>
 
-  <!-- Left: Calendar Icon + Date & Day -->
-  <g transform="translate(26, 27)">
+  <!-- Left: Calendar Icon + Date & Day (aligned to x=36) -->
+  <g transform="translate(36, 28)">
     <rect x="1" y="2.5" width="14" height="12.5" rx="2.5" fill="none" stroke="#E4E4E7" stroke-width="1.5"/>
     <line x1="1" y1="6.5" x2="15" y2="6.5" stroke="#C8FF00" stroke-width="1.5"/>
     <line x1="5" y1="0.8" x2="5" y2="3.8" stroke="#C8FF00" stroke-width="1.5" stroke-linecap="round"/>
     <line x1="11" y1="0.8" x2="11" y2="3.8" stroke="#C8FF00" stroke-width="1.5" stroke-linecap="round"/>
   </g>
-  <text x="50" y="41" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14.5" font-weight="600" letter-spacing="1.4">{_esc(date_day_str)}</text>
+  <text x="60" y="42" fill="#E4E4E7" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.4">{_esc(date_day_str)}</text>
 
   <!-- Center: 14-Language Gradient Greeting -->
   {"".join(texts)}
 
-  <!-- Right: Clock Icon + Time (IST) -->
-  <g transform="translate({W - 172}, 28)">
+  <!-- Right: Clock Icon + Time (IST) (aligned to W-36) -->
+  <g transform="translate({clock_x:.1f}, 29)">
     <circle cx="8" cy="8" r="6.8" fill="none" stroke="#E4E4E7" stroke-width="1.5"/>
     <polyline points="8,4.2 8,8.2 10.8,9.8" fill="none" stroke="#C8FF00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <text x="{W - 26}" y="41" text-anchor="end" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14.5" font-weight="600" letter-spacing="1.4">{_esc(time_str)}</text>
+  <text x="{W - 36}" y="42" text-anchor="end" fill="#E4E4E7" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.4">{_esc(time_str)}</text>
 </svg>'''
 
 
@@ -443,15 +444,15 @@ def render_hero(p: dict[str, Any]) -> str:
     <rect x="430" y="0" width="470" height="{H}" fill="url(#vignetteRight)" opacity="0.5"/>
   </g>'''
 
-    # 4 Role Pills (Developer, Designer, AI Explorer, Builder)
+    # 4 Role Pills (Developer, Designer, AI Explorer, Builder) — balanced padding
     pills = [
-        (36,  118, "#C8FF00", "Developer",
+        (36,  112, "#C8FF00", "Developer",
          '<path d="M5.5 5L2 8l3.5 3M10.5 5L14 8l-3.5 3M9 3.5l-2 9" fill="none" stroke="#C8FF00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'),
-        (164, 110, "#A855F7", "Designer",
+        (158, 104, "#A855F7", "Designer",
          '<path d="M8 2.5L14 5.8 8 9 2 5.8 8 2.5zM2 8.5L8 11.7 14 8.5M2 11.2L8 14.4 14 11.2" fill="none" stroke="#C084FC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'),
-        (284, 120, "#38BDF8", "AI Explorer",
+        (272, 116, "#38BDF8", "AI Explorer",
          '<rect x="4.5" y="4.5" width="7" height="7" rx="1.2" fill="none" stroke="#38BDF8" stroke-width="1.4"/><path d="M6.5 2v2.5M9.5 2v2.5M6.5 11.5V14M9.5 11.5V14M2 6.5h2.5M2 9.5h2.5M11.5 6.5H14M11.5 9.5H14" stroke="#38BDF8" stroke-width="1.3" stroke-linecap="round"/>'),
-        (414, 100, "#F59E0B", "Builder",
+        (398, 96,  "#F59E0B", "Builder",
          '<path d="M9.5 2.5c2.2 0 4 1.8 4 4 0 2.5-2.5 5-5 6.5l-2.5-2.5C7.5 8 10 5.5 9.5 2.5z" fill="none" stroke="#FBBF24" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 10.5L3.5 12.5M7 6.5h.1" stroke="#FBBF24" stroke-width="1.6" stroke-linecap="round"/>'),
     ]
     pills_svg = []
@@ -467,7 +468,7 @@ def render_hero(p: dict[str, Any]) -> str:
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   <defs>
     <clipPath id="heroClip">
-      <rect x="0" y="0" width="{W}" height="{H}" rx="14"/>
+      <rect x="0" y="0" width="{W}" height="{H}" rx="16"/>
     </clipPath>
     <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0B0B0D"/>
@@ -536,7 +537,7 @@ def render_hero(p: dict[str, Any]) -> str:
     <text x="100" y="357" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700">↓<animateTransform attributeName="transform" type="translate" values="0 0;0 4;0 0" dur="1.8s" repeatCount="indefinite"/></text>
 
     <!-- Crisp Outer Border -->
-    <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
   </g>
 </svg>'''
     return svg
@@ -566,10 +567,10 @@ def render_wrapped(p: dict[str, Any]) -> str:
     star_name = star_repo.get("name", "OCdec")
     star_count = star_repo.get("stargazerCount", 0)
 
-    # Cumulative progress bar segments (6) — all phase-locked to begin="0s"
-    seg_w = 132
-    seg_gap = 8
-    start_x = 32
+    # Cumulative progress bar segments (6) — exact 36..864 span
+    seg_w = 130.5
+    seg_gap = 9
+    start_x = 36
     bars_svg = []
     for i in range(6):
         bx = start_x + i * (seg_w + seg_gap)
@@ -598,11 +599,11 @@ def render_wrapped(p: dict[str, Any]) -> str:
         avatar_slide1 = f'''
       <defs>
         <clipPath id="wrappedAvatar">
-          <circle cx="755" cy="128" r="68"/>
+          <circle cx="792" cy="128" r="68"/>
         </clipPath>
       </defs>
-      <circle cx="755" cy="128" r="71" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-opacity="0.92"/>
-      <image href="data:image/jpeg;base64,{p["avatar_b64"]}" x="687" y="60" width="136" height="136" clip-path="url(#wrappedAvatar)" preserveAspectRatio="xMidYMid slice"/>'''
+      <circle cx="792" cy="128" r="71" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-opacity="0.92"/>
+      <image href="data:image/jpeg;base64,{p["avatar_b64"]}" x="724" y="60" width="136" height="136" clip-path="url(#wrappedAvatar)" preserveAspectRatio="xMidYMid slice"/>'''
 
     # Smooth background color morphing + silky overlapping slide cross-fades
     slide_styles = """
@@ -643,14 +644,14 @@ def render_wrapped(p: dict[str, Any]) -> str:
     </radialGradient>
   </defs>
 
-  <rect class="wrap-bg" width="{W}" height="{H}" rx="14"/>
-  <rect width="{W}" height="{H}" rx="14" fill="url(#wrapSheen)"/>
+  <rect class="wrap-bg" width="{W}" height="{H}" rx="16"/>
+  <rect width="{W}" height="{H}" rx="16" fill="url(#wrapSheen)"/>
   <!-- Subtle orbital doodle rings -->
   <g fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1.2">
     <circle cx="840" cy="210" r="95"/>
     <circle cx="840" cy="210" r="140"/>
   </g>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.18"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.18"/>
 
   <!-- 6 Cumulative Story Progress Bars -->
   {"".join(bars_svg)}
@@ -681,8 +682,8 @@ def render_wrapped(p: dict[str, Any]) -> str:
     <text x="36" y="128" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="56" font-weight="900" letter-spacing="-1.5">{_esc(p["top_lang"])}</text>
     <text x="36" y="164" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">was my top language</text>
     <text x="36" y="192" fill="#FFFFFF" fill-opacity="0.85" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5">{top_lang_pct}% of my primary repositories.</text>
-    <rect x="708" y="64" width="144" height="132" rx="14" fill="#FFFFFF" fill-opacity="0.94"/>
-    <text x="780" y="154" text-anchor="middle" fill="#2563EB" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="64" font-weight="900" letter-spacing="-2">{_esc(top_lang_code)}</text>
+    <rect x="720" y="64" width="144" height="132" rx="14" fill="#FFFFFF" fill-opacity="0.94"/>
+    <text x="792" y="154" text-anchor="middle" fill="#2563EB" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="64" font-weight="900" letter-spacing="-2">{_esc(top_lang_code)}</text>
     <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.88" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">3 / 6</text>
   </g>
 
@@ -826,7 +827,7 @@ def render_activity(p: dict[str, Any]) -> str:
     if y_top < 15:
         y_top = 15
 
-    px0, px1 = 56, W - 32
+    px0, px1 = 58, W - 36
     py0, py1 = 112, H - 36
     pw = px1 - px0
     ph = py1 - py0
@@ -913,16 +914,16 @@ def render_activity(p: dict[str, Any]) -> str:
     </filter>
   </defs>
 
-  <rect width="{W}" height="{H}" rx="14" fill="url(#actBg)"/>
-  <rect width="{W}" height="{H}" rx="14" fill="url(#actGlow)"/>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#38BDF8" stroke-opacity="0.32"/>
+  <rect width="{W}" height="{H}" rx="16" fill="url(#actBg)"/>
+  <rect width="{W}" height="{H}" rx="16" fill="url(#actGlow)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="#38BDF8" stroke-opacity="0.32"/>
 
   <!-- Header -->
-  <text x="34" y="30" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">CONTRIBUTION ACTIVITY · @{_esc(p["login"].upper())}</text>
+  <text x="36" y="30" fill="#94A3B8" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">CONTRIBUTION ACTIVITY · @{_esc(p["login"].upper())}</text>
 
   <!-- 4 KPIs -->
-  <text x="34" y="66" fill="#38BDF8" font-family="'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="800">{total_90}</text>
-  <text x="34" y="84" fill="#94A3B8" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5">contributions · last 90 days</text>
+  <text x="36" y="66" fill="#38BDF8" font-family="'Inter', 'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="800">{total_90}</text>
+  <text x="36" y="84" fill="#94A3B8" font-family="'Inter', 'Segoe UI', system-ui, sans-serif" font-size="11.5">contributions · last 90 days</text>
 
   <text x="240" y="66" fill="#F8FAFC" font-family="'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="800">{active_90}</text>
   <text x="240" y="84" fill="#94A3B8" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5">active days</text>
@@ -1023,9 +1024,9 @@ def render_city(p: dict[str, Any]) -> str:
     </radialGradient>
   </defs>
 
-  <rect width="{W}" height="{H}" rx="14" fill="url(#cityBg)"/>
-  <rect width="{W}" height="{H}" rx="14" fill="url(#cityGlow)"/>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#2DD4BF" stroke-opacity="0.35"/>
+  <rect width="{W}" height="{H}" rx="16" fill="url(#cityBg)"/>
+  <rect width="{W}" height="{H}" rx="16" fill="url(#cityGlow)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="#2DD4BF" stroke-opacity="0.35"/>
 
   <!-- Twinkling skyline stars -->
   <g fill="#99F6E4">
@@ -1386,9 +1387,9 @@ def render_techstack() -> str:
     </radialGradient>
   </defs>
 
-  <rect width="{W}" height="{H}" rx="14" fill="url(#techGrad)"/>
-  <rect width="{W}" height="{H}" rx="14" fill="url(#techSheen)"/>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.18"/>
+  <rect width="{W}" height="{H}" rx="16" fill="url(#techGrad)"/>
+  <rect width="{W}" height="{H}" rx="16" fill="url(#techSheen)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.18"/>
 
   <!-- 4 Cumulative Category Progress Bars -->
   {"".join(bars_svg)}
@@ -1416,19 +1417,19 @@ def render_connect_header() -> str:
       <stop offset="100%" stop-color="#0D111C" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect width="{W}" height="{H}" rx="14" fill="url(#chBg)"/>
-  <rect width="{W}" height="{H}" rx="14" fill="url(#chGlow)"/>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.15"/>
-  <circle cx="34" cy="26" r="3.5" fill="#C8FF00"/>
-  <text x="46" y="30" fill="#C8FF00" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">LET&apos;S CONNECT</text>
-  <text x="34" y="55" fill="#FAFAFA" font-family="'Segoe UI', system-ui, sans-serif" font-size="21" font-weight="800" letter-spacing="-0.4">Open to collaborations, startups &amp; cool builds</text>
+  <rect width="{W}" height="{H}" rx="16" fill="url(#chBg)"/>
+  <rect width="{W}" height="{H}" rx="16" fill="url(#chGlow)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.15"/>
+  <circle cx="36" cy="26" r="3.5" fill="#C8FF00"/>
+  <text x="48" y="30" fill="#C8FF00" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">LET&apos;S CONNECT</text>
+  <text x="36" y="55" fill="#FAFAFA" font-family="'Inter', 'Segoe UI', system-ui, sans-serif" font-size="21" font-weight="800" letter-spacing="-0.4">Open to collaborations, startups &amp; cool builds</text>
   <text x="720" y="28" fill="#C8FF00" fill-opacity="0.35" font-size="10">✦<animate attributeName="opacity" values="0.2;0.75;0.2" dur="3.6s" repeatCount="indefinite"/></text>
-  <text x="{W - 34}" y="44" text-anchor="end" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">LUCKNOW, INDIA</text>
+  <text x="{W - 36}" y="44" text-anchor="end" fill="#94A3B8" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">LUCKNOW, INDIA</text>
 </svg>'''
 
 
 def render_footer() -> str:
-    W, H = 900, 44
+    W, H = 900, 46
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   <defs>
     <linearGradient id="ftBg" x1="0" y1="0" x2="1" y2="0">
@@ -1437,10 +1438,10 @@ def render_footer() -> str:
       <stop offset="100%" stop-color="#0B0B0D"/>
     </linearGradient>
   </defs>
-  <rect width="{W}" height="{H}" rx="12" fill="url(#ftBg)"/>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
-  <text x="{W / 2}" y="27" text-anchor="middle" fill="#CBD5E1" font-family="'Segoe UI', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="0.4">
-    Created with <tspan fill="#FB7185" font-size="14">♥<animate attributeName="opacity" values="0.65;1;0.65" dur="1.8s" repeatCount="indefinite"/></tspan> by <tspan fill="#FFFFFF" font-weight="700">शिवम चौधरी</tspan>
+  <rect width="{W}" height="{H}" rx="16" fill="url(#ftBg)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <text x="{W / 2}" y="28" text-anchor="middle" fill="#CBD5E1" font-family="'Inter', 'Segoe UI', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif" font-size="13.5" font-weight="600" letter-spacing="0.4">
+    Created with <tspan fill="#FB7185" font-size="14.5">♥<animate attributeName="opacity" values="0.65;1;0.65" dur="1.8s" repeatCount="indefinite"/></tspan> by <tspan fill="#FFFFFF" font-weight="700">शिवम चौधरी</tspan>
   </text>
 </svg>'''
 
