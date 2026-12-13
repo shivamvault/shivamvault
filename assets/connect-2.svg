@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="122" height="64" viewBox="0 0 122 64">
+  <defs>
+    <linearGradient id="cb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111115"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+  </defs>
+  <rect width="122" height="64" rx="12" fill="url(#cb)"/>
+  <rect x="0.5" y="0.5" width="121" height="63" rx="12" fill="none" stroke="#EA4335" stroke-opacity="0.28"/>
+  <g transform="translate(50.0, 11.0)"><g transform="scale(0.9167)"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z" fill="#EA4335"/></g></g>
+  <text x="61.0" y="51" text-anchor="middle" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10" font-weight="600">Email</text>
+</svg>

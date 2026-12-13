@@ -1001,6 +1001,7 @@ def _icon_svg(key: str, cache: dict[str, dict[str, str]], size: float) -> str:
         "matplotlib": '<circle cx="12" cy="12" r="9.5" fill="none" stroke="#93C5FD" stroke-width="1.6"/><path d="M12 12 L19 7 A8.5 8.5 0 0 1 20 14 Z" fill="#F97316"/><path d="M12 12 L10 4 A8.5 8.5 0 0 1 18 6 Z" fill="#38BDF8"/><path d="M12 12 L5 16 A8.5 8.5 0 0 1 9 4.5 Z" fill="#4ADE80"/>',
         "notebooklm": '<rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="#E2E8F0" stroke-width="1.8"/><path d="M7 15c1.5-4 8.5-4 10 0M9 11c1-2.5 5-2.5 6 0" fill="none" stroke="#C8FF00" stroke-width="1.8" stroke-linecap="round"/>',
         "antigravity": '<polygon points="12,3 21,20 15.5,20 12,13 8.5,20 3,20" fill="#C8FF00"/>',
+        "linkedin": '<rect x="2" y="2" width="20" height="20" rx="4" fill="#0A66C2"/><path d="M7.5 10v7M7.5 7v.5M11 17v-4.2c0-1.6 1-2.5 2.3-2.5 1.3 0 2.2.9 2.2 2.5V17M11 10v7" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     }
     scale = size / 24.0
     if key in custom:
@@ -1215,6 +1216,43 @@ def render_techstack() -> str:
 
 
 # ---------------------------------------------------------------------------
+# 7. Let's Connect (7 Sleek Custom Vector Icon Cards)
+# ---------------------------------------------------------------------------
+
+def render_connect_cards() -> list[tuple[str, str]]:
+    cache = _load_icon_cache()
+    items = [
+        ("connect-1.svg", "vercel",    "ocdec.vercel.app", "#C8FF00"),
+        ("connect-2.svg", "gmail",     "Email",            "#EA4335"),
+        ("connect-3.svg", "github",    "@shivamvault",     "#FFFFFF"),
+        ("connect-4.svg", "linkedin",  "in/ocdec",         "#0A66C2"),
+        ("connect-5.svg", "x",         "@shivam_ocdec",    "#E4E4E7"),
+        ("connect-6.svg", "instagram", "@ishivamch",       "#E4405F"),
+        ("connect-7.svg", "instagram", "@ocdec",           "#F59E0B"),
+    ]
+    W, H = 122, 64
+    out: list[tuple[str, str]] = []
+    for fname, icon_key, label, accent in items:
+        isz = 22
+        ix = (W - isz) / 2.0
+        iy = 11.0
+        svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+  <defs>
+    <linearGradient id="cb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111115"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+  </defs>
+  <rect width="{W}" height="{H}" rx="12" fill="url(#cb)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="{accent}" stroke-opacity="0.28"/>
+  <g transform="translate({ix:.1f}, {iy:.1f})">{_icon_svg(icon_key, cache, isz)}</g>
+  <text x="{W / 2:.1f}" y="51" text-anchor="middle" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10" font-weight="600">{_esc(label)}</text>
+</svg>'''
+        out.append((fname, svg))
+    return out
+
+
+# ---------------------------------------------------------------------------
 # Main Entrypoint
 # ---------------------------------------------------------------------------
 
@@ -1228,6 +1266,9 @@ def main() -> None:
     (ASSETS / "techstack.svg").write_text(render_techstack(), encoding="utf-8")
     (ASSETS / "activity.svg").write_text(render_activity(profile), encoding="utf-8")
     (ASSETS / "city.svg").write_text(render_city(profile), encoding="utf-8")
+
+    for fname, svg_content in render_connect_cards():
+        (ASSETS / fname).write_text(svg_content, encoding="utf-8")
 
     # Top 4 most recently pushed public non-fork repos (excluding profile repo itself)
     recent_repos = [r for r in profile["repos"] if r["name"].lower() != USERNAME.lower()][:4]

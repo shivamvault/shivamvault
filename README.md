@@ -32,27 +32,13 @@
 
 ### Let's Connect
 
-<a href="https://ocdec.vercel.app">
-  <img src="https://img.shields.io/badge/Website-ocdec.vercel.app-0B0B0D?style=for-the-badge&logo=vercel&logoColor=C8FF00" alt="OCDEC Website" />
-</a>
-<a href="mailto:shivamchaudharyaa@gmail.com">
-  <img src="https://img.shields.io/badge/Email-shivamchaudharyaa%40gmail.com-0B0B0D?style=for-the-badge&logo=gmail&logoColor=C8FF00" alt="Email" />
-</a>
-<a href="https://github.com/shivamvault">
-  <img src="https://img.shields.io/badge/GitHub-%40shivamvault-0B0B0D?style=for-the-badge&logo=github&logoColor=C8FF00" alt="GitHub" />
-</a>
-<a href="https://www.linkedin.com/in/ocdec/">
-  <img src="https://img.shields.io/badge/LinkedIn-ocdec-0B0B0D?style=for-the-badge&logo=linkedin&logoColor=C8FF00" alt="LinkedIn" />
-</a>
-<a href="https://x.com/shivam_ocdec">
-  <img src="https://img.shields.io/badge/X-%40shivam__ocdec-0B0B0D?style=for-the-badge&logo=x&logoColor=C8FF00" alt="X" />
-</a>
-<a href="https://www.instagram.com/ishivamch/">
-  <img src="https://img.shields.io/badge/Instagram-%40ishivamch-0B0B0D?style=for-the-badge&logo=instagram&logoColor=C8FF00" alt="Instagram Personal" />
-</a>
-<a href="https://www.instagram.com/ocdec/">
-  <img src="https://img.shields.io/badge/OCDEC-%40ocdec-0B0B0D?style=for-the-badge&logo=instagram&logoColor=C8FF00" alt="Instagram OCDEC" />
-</a>
+<a href="https://ocdec.vercel.app"><img src="assets/connect-1.svg" width="13.5%" alt="OCDEC Website" /></a>
+<a href="mailto:shivamchaudharyaa@gmail.com"><img src="assets/connect-2.svg" width="13.5%" alt="Email" /></a>
+<a href="https://github.com/shivamvault"><img src="assets/connect-3.svg" width="13.5%" alt="GitHub" /></a>
+<a href="https://www.linkedin.com/in/ocdec/"><img src="assets/connect-4.svg" width="13.5%" alt="LinkedIn" /></a>
+<a href="https://x.com/shivam_ocdec"><img src="assets/connect-5.svg" width="13.5%" alt="X" /></a>
+<a href="https://www.instagram.com/ishivamch/"><img src="assets/connect-6.svg" width="13.5%" alt="Instagram Personal" /></a>
+<a href="https://www.instagram.com/ocdec/"><img src="assets/connect-7.svg" width="13.5%" alt="Instagram OCDEC" /></a>
 
 <sub>Crafted with custom SVGs &amp; automated via GitHub Actions · <b>Lucknow, India</b></sub>
 
