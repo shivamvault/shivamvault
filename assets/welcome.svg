@@ -38,5 +38,5 @@
     <circle cx="8" cy="8" r="6.8" fill="none" stroke="#E4E4E7" stroke-width="1.5"/>
     <polyline points="8,4.2 8,8.2 10.8,9.8" fill="none" stroke="#C8FF00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <text x="874" y="41" text-anchor="end" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14.5" font-weight="600" letter-spacing="1.4">6:54 PM IST</text>
+  <text x="874" y="41" text-anchor="end" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14.5" font-weight="600" letter-spacing="1.4">6:55 PM IST</text>
 </svg>
