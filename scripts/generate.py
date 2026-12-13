@@ -1220,6 +1220,48 @@ def render_techstack() -> str:
 # 7. Let's Connect (7 Sleek Custom Vector Icon Cards)
 # ---------------------------------------------------------------------------
 
+def render_connect_header() -> str:
+    W, H = 900, 74
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+  <defs>
+    <linearGradient id="chBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D111C"/>
+      <stop offset="50%" stop-color="#141829"/>
+      <stop offset="100%" stop-color="#0B0D14"/>
+    </linearGradient>
+    <radialGradient id="chGlow" cx="0.15" cy="0.5" r="0.55">
+      <stop offset="0%" stop-color="#C8FF00" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0D111C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="{W}" height="{H}" rx="14" fill="url(#chBg)"/>
+  <rect width="{W}" height="{H}" rx="14" fill="url(#chGlow)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.15"/>
+  <circle cx="34" cy="26" r="3.5" fill="#C8FF00"/>
+  <text x="46" y="30" fill="#C8FF00" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">LET&apos;S CONNECT</text>
+  <text x="34" y="55" fill="#FAFAFA" font-family="'Segoe UI', system-ui, sans-serif" font-size="21" font-weight="800" letter-spacing="-0.4">Open to collaborations, startups &amp; cool builds</text>
+  <text x="{W - 34}" y="44" text-anchor="end" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">LUCKNOW, INDIA</text>
+</svg>'''
+
+
+def render_footer() -> str:
+    W, H = 900, 42
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+  <defs>
+    <linearGradient id="ftBg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0B0B0D"/>
+      <stop offset="50%" stop-color="#13151F"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
+    </linearGradient>
+  </defs>
+  <rect width="{W}" height="{H}" rx="12" fill="url(#ftBg)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="{W / 2}" y="25" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="11" letter-spacing="1.2">
+    <tspan fill="#C8FF00">✦</tspan>  CRAFTED WITH CUSTOM SVGS  <tspan fill="#475569">·</tspan>  AUTOMATED VIA GITHUB ACTIONS  <tspan fill="#C8FF00">✦</tspan>
+  </text>
+</svg>'''
+
+
 def render_connect_cards() -> list[tuple[str, str]]:
     cache = _load_icon_cache()
     # (filename, icon_key, label, accent, grad_top, grad_bottom)
@@ -1278,6 +1320,8 @@ def main() -> None:
     (ASSETS / "techstack.svg").write_text(render_techstack(), encoding="utf-8")
     (ASSETS / "activity.svg").write_text(render_activity(profile), encoding="utf-8")
     (ASSETS / "city.svg").write_text(render_city(profile), encoding="utf-8")
+    (ASSETS / "connect-header.svg").write_text(render_connect_header(), encoding="utf-8")
+    (ASSETS / "footer.svg").write_text(render_footer(), encoding="utf-8")
 
     for fname, svg_content in render_connect_cards():
         (ASSETS / fname).write_text(svg_content, encoding="utf-8")

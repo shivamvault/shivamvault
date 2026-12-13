@@ -18,13 +18,8 @@
 <!-- 5. 3D Isometric Contribution City -->
 <img src="assets/city.svg" width="100%" alt="Contribution City — @shivamvault" />
 
-</div>
-
----
-
-<div align="center">
-
-### Let's Connect
+<!-- 6. Let's Connect -->
+<img src="assets/connect-header.svg" width="100%" alt="Let's Connect — @shivamvault" />
 
 <a href="https://ocdec.vercel.app"><img src="assets/connect-1.svg" width="13.5%" alt="OCDEC Website" /></a>
 <a href="mailto:shivamchaudharyaa@gmail.com"><img src="assets/connect-2.svg" width="13.5%" alt="Email" /></a>
@@ -34,6 +29,6 @@
 <a href="https://www.instagram.com/ishivamch/"><img src="assets/connect-6.svg" width="13.5%" alt="Instagram Personal" /></a>
 <a href="https://www.instagram.com/ocdec/"><img src="assets/connect-7.svg" width="13.5%" alt="Instagram OCDEC" /></a>
 
-<sub>Crafted with custom SVGs &amp; automated via GitHub Actions · <b>Lucknow, India</b></sub>
+<img src="assets/footer.svg" width="100%" alt="Crafted with custom SVGs" />
 
 </div>
