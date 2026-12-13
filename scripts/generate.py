@@ -410,7 +410,7 @@ def render_welcome() -> str:
 # ---------------------------------------------------------------------------
 
 def render_hero(p: dict[str, Any]) -> str:
-    W, H = 900, 385
+    W, H = 900, 375
     lime = "#C8FF00"
 
     avatar_tag = ""
@@ -506,8 +506,8 @@ def render_hero(p: dict[str, Any]) -> str:
     {"".join(pills_svg)}
 
     <!-- Scroll Indicator -->
-    <text x="36" y="362" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.5">(SCROLL)</text>
-    <text x="100" y="363" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700">↓</text>
+    <text x="36" y="356" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.5">(SCROLL)</text>
+    <text x="100" y="357" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700">↓</text>
 
     <!-- Crisp Outer Border -->
     <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
