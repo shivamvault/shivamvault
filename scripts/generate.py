@@ -1049,108 +1049,289 @@ def _icon_svg(key: str, cache: dict[str, dict[str, str]], size: float) -> str:
     return f'<circle cx="{size / 2:.1f}" cy="{size / 2:.1f}" r="{size / 3:.1f}" fill="#FFFFFF" fill-opacity="0.5"/>'
 
 
+ICON_LABELS: dict[str, str] = {
+    "c": "C",
+    "cplusplus": "C++",
+    "openjdk": "Java",
+    "python": "Python",
+    "javascript": "JavaScript",
+    "typescript": "TypeScript",
+    "html5": "HTML5",
+    "css": "CSS3",
+    "react": "React",
+    "nextdotjs": "Next.js",
+    "vite": "Vite",
+    "tailwindcss": "Tailwind",
+    "bootstrap": "Bootstrap",
+    "nodedotjs": "Node.js",
+    "express": "Express",
+    "flask": "Flask",
+    "mysql": "MySQL",
+    "postgresql": "Postgres",
+    "mongodb": "MongoDB",
+    "supabase": "Supabase",
+    "firebase": "Firebase",
+    "git": "Git",
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "docker": "Docker",
+    "linux": "Linux",
+    "ubuntu": "Ubuntu",
+    "githubactions": "Actions",
+    "amazonwebservices": "AWS",
+    "googlecloud": "GCP",
+    "cloudflare": "Cloudflare",
+    "vercel": "Vercel",
+    "netlify": "Netlify",
+    "visualstudiocode": "VS Code",
+    "postman": "Postman",
+    "windowsterminal": "Terminal",
+    "tensorflow": "TensorFlow",
+    "pytorch": "PyTorch",
+    "scikitlearn": "Scikit",
+    "opencv": "OpenCV",
+    "huggingface": "HuggingFace",
+    "langchain": "LangChain",
+    "openai": "OpenAI",
+    "anthropic": "Claude",
+    "googlegemini": "Gemini",
+    "notebooklm": "NotebookLM",
+    "perplexity": "Perplexity",
+    "githubcopilot": "Copilot",
+    "cursor": "Cursor",
+    "antigravity": "Antigravity",
+    "excel": "Excel",
+    "powerbi": "Power BI",
+    "tableau": "Tableau",
+    "googlesheets": "Sheets",
+    "pandas": "Pandas",
+    "numpy": "NumPy",
+    "matplotlib": "Matplotlib",
+    "jupyter": "Jupyter",
+    "n8n": "n8n",
+    "zapier": "Zapier",
+    "make": "Make",
+    "figma": "Figma",
+    "ps": "Photoshop",
+    "ai": "Illustrator",
+    "id": "InDesign",
+    "canva": "Canva",
+    "framer": "Framer",
+    "pr": "Premiere",
+    "davinciresolve": "DaVinci",
+    "capcut": "CapCut",
+    "ae": "After FX",
+    "blender": "Blender",
+    "audacity": "Audacity",
+    "obsstudio": "OBS",
+    "word": "Word",
+    "ppt": "PowerPoint",
+    "outlook": "Outlook",
+    "access": "Access",
+    "googledocs": "Docs",
+    "googleslides": "Slides",
+    "googledrive": "Drive",
+    "googleforms": "Forms",
+    "notion": "Notion",
+    "trello": "Trello",
+    "jira": "Jira",
+    "virtualbox": "VirtualBox",
+}
+
+
 def render_techstack() -> str:
-    W, H = 900, 294
+    W, H = 900, 316
+    dur = 24  # 6s per category * 4 categories
     cache = _load_icon_cache()
 
-    cards = [
+    categories = [
         {
-            "title": "Development",
-            "accent": "#4ADE80",
-            "more_col": "#4ADE80",
-            "bg_dark": "#091210",
-            "icon": '<path d="M2 4l5 4.5L2 13M9 13h7" fill="none" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-            "logos": ["c", "cplusplus", "openjdk", "python", "javascript", "typescript", "react", "nodedotjs"],
+            "num": "01",
+            "title": "Development & Engineering",
+            "g1": "#9A3412",
+            "g2": "#5C1D0C",
+            "cols": 12,
+            "tile_w": 58,
+            "tile_h": 56,
+            "gap_x": 12,
+            "gap_y": 10,
+            "gy0": 96,
+            "icon_sz": 22,
+            "lbl_sz": 8.5,
+            "icons": [
+                "c", "cplusplus", "openjdk", "python", "javascript", "typescript",
+                "html5", "css", "react", "nextdotjs", "vite", "tailwindcss", "bootstrap",
+                "nodedotjs", "express", "flask", "mysql", "postgresql", "mongodb", "supabase", "firebase",
+                "git", "github", "gitlab", "docker", "linux", "ubuntu", "githubactions",
+                "amazonwebservices", "googlecloud", "cloudflare", "vercel", "netlify",
+                "visualstudiocode", "postman", "windowsterminal",
+            ],
         },
         {
+            "num": "02",
             "title": "AI, Data & Automation",
-            "accent": "#FB7185",
-            "more_col": "#FDA4AF",
-            "bg_dark": "#150A0E",
-            "icon": '<rect x="4" y="4" width="10" height="10" rx="1.5" fill="none" stroke="#FB7185" stroke-width="1.6"/><path d="M7 1v3M11 1v3M7 14v3M11 14v3M1 7h3M1 11h3M14 7h3M14 11h3" stroke="#FB7185" stroke-width="1.5" stroke-linecap="round"/>',
-            "logos": ["openai", "tensorflow", "pytorch", "huggingface", "pandas", "powerbi", "jupyter", "excel"],
+            "g1": "#B91C1C",
+            "g2": "#6B1111",
+            "cols": 9,
+            "tile_w": 68,
+            "tile_h": 56,
+            "gap_x": 16,
+            "gap_y": 10,
+            "gy0": 96,
+            "icon_sz": 22,
+            "lbl_sz": 8.5,
+            "icons": [
+                "tensorflow", "pytorch", "scikitlearn", "opencv", "huggingface", "langchain", "openai",
+                "anthropic", "googlegemini", "notebooklm", "perplexity", "githubcopilot", "cursor", "antigravity",
+                "excel", "powerbi", "tableau", "googlesheets",
+                "pandas", "numpy", "matplotlib", "jupyter",
+                "n8n", "zapier", "make",
+            ],
         },
         {
+            "num": "03",
             "title": "Design & Creative",
-            "accent": "#C084FC",
-            "more_col": "#D8B4FE",
-            "bg_dark": "#12091B",
-            "icon": '<path d="M13 2l3 3-9 9H4v-3l9-9z" fill="none" stroke="#E879F9" stroke-width="1.7" stroke-linejoin="round"/><path d="M10.5 4.5l3 3" stroke="#E879F9" stroke-width="1.7"/>',
-            "logos": ["figma", "ps", "ai", "id", "ae", "pr", "blender", "canva"],
+            "g1": "#9D174D",
+            "g2": "#5B1033",
+            "cols": 7,
+            "tile_w": 84,
+            "tile_h": 72,
+            "gap_x": 20,
+            "gap_y": 16,
+            "gy0": 112,
+            "icon_sz": 28,
+            "lbl_sz": 9.5,
+            "icons": [
+                "figma", "ps", "ai", "id", "canva", "framer",
+                "pr", "davinciresolve", "capcut", "ae", "blender", "audacity", "obsstudio",
+            ],
         },
         {
-            "title": "Productivity",
-            "accent": "#38BDF8",
-            "more_col": "#7DD3FC",
-            "bg_dark": "#08121E",
-            "icon": '<path d="M9 2L17 6 9 10 1 6 9 2zM1 9.5L9 13.5 17 9.5M1 13L9 17 17 13" fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
-            "logos": ["word", "excel", "ppt", "notion", "googledrive", "googledocs", "jira", "trello"],
+            "num": "04",
+            "title": "Productivity & Collaboration",
+            "g1": "#6D28D9",
+            "g2": "#43188A",
+            "cols": 7,
+            "tile_w": 84,
+            "tile_h": 72,
+            "gap_x": 20,
+            "gap_y": 16,
+            "gy0": 112,
+            "icon_sz": 28,
+            "lbl_sz": 9.5,
+            "icons": [
+                "word", "excel", "ppt", "outlook", "access",
+                "googledocs", "googlesheets", "googleslides", "googledrive", "googleforms",
+                "notion", "trello", "jira", "virtualbox",
+            ],
         },
     ]
 
-    cw, ch, gap = 198, 212, 16
-    x0, y0 = 30, 62
+    kt_bg = "0;0.22;0.27;0.47;0.52;0.72;0.77;0.97;1"
+    c1_smooth = f"{categories[0]['g1']};{categories[0]['g1']};{categories[1]['g1']};{categories[1]['g1']};{categories[2]['g1']};{categories[2]['g1']};{categories[3]['g1']};{categories[3]['g1']};{categories[0]['g1']}"
+    c2_smooth = f"{categories[0]['g2']};{categories[0]['g2']};{categories[1]['g2']};{categories[1]['g2']};{categories[2]['g2']};{categories[2]['g2']};{categories[3]['g2']};{categories[3]['g2']};{categories[0]['g2']}"
 
-    defs_svg: list[str] = []
-    cards_svg: list[str] = []
-
-    for idx, card in enumerate(cards):
-        cx = x0 + idx * (cw + gap)
-        cy = y0
-        acc = card["accent"]
-        defs_svg.append(
-            f'<radialGradient id="bentoGlow{idx}" cx="0.22" cy="0.12" r="0.78">'
-            f'<stop offset="0%" stop-color="{acc}" stop-opacity="0.24"/>'
-            f'<stop offset="55%" stop-color="{card["bg_dark"]}" stop-opacity="0.92"/>'
-            f'<stop offset="100%" stop-color="#080B13" stop-opacity="1"/>'
-            f'</radialGradient>'
+    seg_w = 198
+    seg_gap = 12
+    bars_svg: list[str] = []
+    for i in range(4):
+        bx = 36 + i * (seg_w + seg_gap)
+        t_start = i / 4.0
+        t_end = (i + 1) / 4.0
+        if i == 0:
+            kt = f"0;{t_end:.4f};0.985;1"
+            vals = f"0;{seg_w};{seg_w};0"
+        elif i < 3:
+            kt = f"0;{t_start:.4f};{t_end:.4f};0.985;1"
+            vals = f"0;0;{seg_w};{seg_w};0"
+        else:
+            kt = f"0;{t_start:.4f};0.985;1"
+            vals = f"0;0;{seg_w};0"
+        bars_svg.append(
+            f'<rect x="{bx}" y="18" width="{seg_w}" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.26"/>'
+            f'<rect x="{bx}" y="18" width="0" height="4" rx="2" fill="#FFFFFF">'
+            f'<animate attributeName="width" values="{vals}" keyTimes="{kt}" '
+            f'dur="{dur}s" begin="0s" repeatCount="indefinite"/>'
+            f'</rect>'
         )
 
-        # 4x2 logo grid inside each bento card
-        isz = 28
-        col_gap = 14
-        row_gap = 14
-        grid_w = 4 * isz + 3 * col_gap  # 154
-        gx0 = cx + (cw - grid_w) / 2.0
-        gy0 = cy + 88
+    cat_css = """
+      .tc0, .tc1, .tc2, .tc3 { opacity: 0; will-change: opacity, transform; }
+      .tc0 { animation: tc0 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .tc1 { animation: tc1 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .tc2 { animation: tc2 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .tc3 { animation: tc3 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes tc0 { 0%,21%{opacity:1;transform:translateY(0)} 25%{opacity:0;transform:translateY(-6px)} 96%{opacity:0;transform:translateY(6px)} 100%{opacity:1;transform:translateY(0)} }
+      @keyframes tc1 { 0%,22%{opacity:0;transform:translateY(6px)} 26%,46%{opacity:1;transform:translateY(0)} 50%,100%{opacity:0;transform:translateY(-6px)} }
+      @keyframes tc2 { 0%,47%{opacity:0;transform:translateY(6px)} 51%,71%{opacity:1;transform:translateY(0)} 75%,100%{opacity:0;transform:translateY(-6px)} }
+      @keyframes tc3 { 0%,72%{opacity:0;transform:translateY(6px)} 76%,96%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-6px)} }
+    """
 
-        logos_svg = []
-        for i, key in enumerate(card["logos"]):
-            r = i // 4
-            c = i % 4
-            lx = gx0 + c * (isz + col_gap)
-            ly = gy0 + r * (isz + row_gap)
-            logos_svg.append(f'<g transform="translate({lx:.1f}, {ly:.1f})">{_icon_svg(key, cache, isz)}</g>')
+    slides_svg: list[str] = []
+    for idx, cat in enumerate(categories):
+        cols = cat["cols"]
+        tw = cat["tile_w"]
+        th = cat["tile_h"]
+        gx = cat["gap_x"]
+        gy = cat["gap_y"]
+        isz = cat["icon_sz"]
+        lsz = cat["lbl_sz"]
+        grid_w = cols * tw + (cols - 1) * gx
+        x0 = (W - grid_w) / 2.0
+        y0 = cat["gy0"]
 
-        cards_svg.append(f'''
-  <g>
-    <rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="12" fill="url(#bentoGlow{idx})"/>
-    <rect x="{cx + 0.5}" y="{cy + 0.5}" width="{cw - 1}" height="{ch - 1}" rx="12" fill="none" stroke="{acc}" stroke-opacity="0.45"/>
-    <g transform="translate({cx + 18}, {cy + 18})">{card["icon"]}</g>
-    <text x="{cx + 18}" y="{cy + 62}" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="700">{_esc(card["title"])}</text>
-    {"".join(logos_svg)}
-    <text x="{cx + cw / 2:.1f}" y="{cy + ch - 16}" text-anchor="middle" fill="{card["more_col"]}" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600">+ more</text>
+        tiles = []
+        for i, key in enumerate(cat["icons"]):
+            r = i // cols
+            c = i % cols
+            tx = x0 + c * (tw + gx)
+            ty = y0 + r * (th + gy)
+            ix = tx + (tw - isz) / 2.0
+            iy = ty + (8.0 if th < 65 else 12.0)
+            ly = ty + (th - 10.0 if th < 65 else th - 13.0)
+            label = ICON_LABELS.get(key, key)
+            tiles.append(
+                f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{tw}" height="{th}" rx="9" '
+                f'fill="#09090B" fill-opacity="0.58" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1"/>'
+                f'<g transform="translate({ix:.1f}, {iy:.1f})">{_icon_svg(key, cache, isz)}</g>'
+                f'<text x="{tx + tw / 2:.1f}" y="{ly:.1f}" text-anchor="middle" fill="#E4E4E7" '
+                f'font-family="\'Segoe UI\', system-ui, sans-serif" font-size="{lsz}" font-weight="600">{_esc(label)}</text>'
+            )
+
+        slides_svg.append(f'''
+  <g class="tc{idx}">
+    <text x="36" y="48" fill="#FFFFFF" fill-opacity="0.78" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">CATEGORY {cat["num"]}</text>
+    <text x="{W - 36}" y="48" text-anchor="end" fill="#FFFFFF" fill-opacity="0.78" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">{idx + 1} / 4</text>
+    <text x="36" y="76" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.4">{_esc(cat["title"])}</text>
+    {"".join(tiles)}
   </g>''')
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+  <style>{cat_css}</style>
   <defs>
-    <linearGradient id="tsOuterBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#080B14"/>
-      <stop offset="100%" stop-color="#0C1020"/>
+    <linearGradient id="techGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{categories[0]["g1"]}">
+        <animate attributeName="stop-color" values="{c1_smooth}" keyTimes="{kt_bg}" dur="{dur}s" begin="0s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="{categories[0]["g2"]}">
+        <animate attributeName="stop-color" values="{c2_smooth}" keyTimes="{kt_bg}" dur="{dur}s" begin="0s" repeatCount="indefinite"/>
+      </stop>
     </linearGradient>
-    {"".join(defs_svg)}
+    <radialGradient id="techSheen" cx="0.85" cy="0.2" r="0.65">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.12"/>
+    </radialGradient>
   </defs>
 
-  <rect width="{W}" height="{H}" rx="16" fill="url(#tsOuterBg)"/>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <rect width="{W}" height="{H}" rx="14" fill="url(#techGrad)"/>
+  <rect width="{W}" height="{H}" rx="14" fill="url(#techSheen)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.18"/>
 
-  <!-- Header -->
-  <path d="M36 25l-6 6 6 6M46 25l6 6-6 6M42.5 23l-3 16" fill="none" stroke="#A855F7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="64" y="38" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="20" font-weight="800" letter-spacing="-0.3">Tech Stack &amp; Tools</text>
-  <text x="{W - 30}" y="37" text-anchor="end" fill="#94A3B8" font-family="'Segoe UI', system-ui, sans-serif" font-size="12" font-style="italic">My development, AI, design and productivity toolkit.</text>
+  <!-- 4 Cumulative Category Progress Bars -->
+  {"".join(bars_svg)}
 
-  <!-- 4 Bento Cards -->
-  {"".join(cards_svg)}
+  <!-- 4 Animated Category Slides -->
+  {"".join(slides_svg)}
 </svg>'''
 
 
