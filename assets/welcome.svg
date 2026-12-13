@@ -21,6 +21,14 @@
   <rect width="900" height="72" rx="12" fill="url(#welBg)"/>
   <rect x="0.5" y="0.5" width="899" height="71" rx="12" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
 
+  <!-- Subtle floating sparkle doodles -->
+  <g fill="#FFFFFF" fill-opacity="0.22">
+    <text x="230" y="22" font-size="10">✦<animate attributeName="opacity" values="0.15;0.55;0.15" dur="4s" repeatCount="indefinite"/></text>
+    <text x="670" y="58" font-size="9">✦<animate attributeName="opacity" values="0.2;0.6;0.2" dur="3.4s" begin="1s" repeatCount="indefinite"/></text>
+    <circle cx="275" cy="54" r="1.5"><animate attributeName="opacity" values="0.1;0.45;0.1" dur="5s" repeatCount="indefinite"/></circle>
+    <circle cx="625" cy="18" r="1.5"><animate attributeName="opacity" values="0.1;0.45;0.1" dur="4.5s" begin="0.8s" repeatCount="indefinite"/></circle>
+  </g>
+
   <!-- Left: Calendar Icon + Date & Day -->
   <g transform="translate(26, 27)">
     <rect x="1" y="2.5" width="14" height="12.5" rx="2.5" fill="none" stroke="#E4E4E7" stroke-width="1.5"/>

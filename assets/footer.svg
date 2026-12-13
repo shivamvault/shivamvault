@@ -9,6 +9,6 @@
   <rect width="900" height="44" rx="12" fill="url(#ftBg)"/>
   <rect x="0.5" y="0.5" width="899" height="43" rx="12" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
   <text x="450.0" y="27" text-anchor="middle" fill="#CBD5E1" font-family="'Segoe UI', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="0.4">
-    Created with <tspan fill="#FB7185" font-size="14">♥</tspan> by <tspan fill="#FFFFFF" font-weight="700">शिवम चौधरी</tspan>
+    Created with <tspan fill="#FB7185" font-size="14">♥<animate attributeName="opacity" values="0.65;1;0.65" dur="1.8s" repeatCount="indefinite"/></tspan> by <tspan fill="#FFFFFF" font-weight="700">शिवम चौधरी</tspan>
   </text>
 </svg>

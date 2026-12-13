@@ -393,6 +393,14 @@ def render_welcome() -> str:
   <rect width="{W}" height="{H}" rx="12" fill="url(#welBg)"/>
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
 
+  <!-- Subtle floating sparkle doodles -->
+  <g fill="#FFFFFF" fill-opacity="0.22">
+    <text x="230" y="22" font-size="10">✦<animate attributeName="opacity" values="0.15;0.55;0.15" dur="4s" repeatCount="indefinite"/></text>
+    <text x="670" y="58" font-size="9">✦<animate attributeName="opacity" values="0.2;0.6;0.2" dur="3.4s" begin="1s" repeatCount="indefinite"/></text>
+    <circle cx="275" cy="54" r="1.5"><animate attributeName="opacity" values="0.1;0.45;0.1" dur="5s" repeatCount="indefinite"/></circle>
+    <circle cx="625" cy="18" r="1.5"><animate attributeName="opacity" values="0.1;0.45;0.1" dur="4.5s" begin="0.8s" repeatCount="indefinite"/></circle>
+  </g>
+
   <!-- Left: Calendar Icon + Date & Day -->
   <g transform="translate(26, 27)">
     <rect x="1" y="2.5" width="14" height="12.5" rx="2.5" fill="none" stroke="#E4E4E7" stroke-width="1.5"/>
@@ -484,10 +492,19 @@ def render_hero(p: dict[str, Any]) -> str:
       <stop offset="72%" stop-color="#0B0B0D" stop-opacity="0"/>
       <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0.8"/>
     </linearGradient>
+    <radialGradient id="heroLimeAura" cx="0.25" cy="0.45" r="0.42">
+      <stop offset="0%" stop-color="#C8FF00" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="heroDots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    </pattern>
   </defs>
 
   <g clip-path="url(#heroClip)">
     <rect width="{W}" height="{H}" fill="url(#bgGrad)"/>
+    <rect width="460" height="{H}" fill="url(#heroDots)"/>
+    <rect width="520" height="{H}" fill="url(#heroLimeAura)"/>
 
     <!-- Full-color blended portrait on right (full height, behind top bar) -->
     {avatar_tag}
@@ -514,9 +531,9 @@ def render_hero(p: dict[str, Any]) -> str:
     <!-- 4 Role Pills -->
     {"".join(pills_svg)}
 
-    <!-- Scroll Indicator -->
+    <!-- Scroll Indicator (bouncing arrow) -->
     <text x="36" y="356" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.5">(SCROLL)</text>
-    <text x="100" y="357" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700">↓</text>
+    <text x="100" y="357" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700">↓<animateTransform attributeName="transform" type="translate" values="0 0;0 4;0 0" dur="1.8s" repeatCount="indefinite"/></text>
 
     <!-- Crisp Outer Border -->
     <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
@@ -628,6 +645,11 @@ def render_wrapped(p: dict[str, Any]) -> str:
 
   <rect class="wrap-bg" width="{W}" height="{H}" rx="14"/>
   <rect width="{W}" height="{H}" rx="14" fill="url(#wrapSheen)"/>
+  <!-- Subtle orbital doodle rings -->
+  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1.2">
+    <circle cx="840" cy="210" r="95"/>
+    <circle cx="840" cy="210" r="140"/>
+  </g>
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.18"/>
 
   <!-- 6 Cumulative Story Progress Bars -->
@@ -647,6 +669,10 @@ def render_wrapped(p: dict[str, Any]) -> str:
     <text x="36" y="128" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="68" font-weight="900" letter-spacing="-2">{p["total_contribs"]}</text>
     <text x="36" y="164" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">contributions</text>
     <text x="36" y="192" fill="#FFFFFF" fill-opacity="0.85" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5">Across {p["active_days"]} active days in the last year.</text>
+    <rect x="652" y="72" width="212" height="114" rx="14" fill="#000000" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.2"/>
+    <text x="676" y="104" fill="#FFFFFF" fill-opacity="0.72" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.5">DAILY AVERAGE</text>
+    <text x="676" y="148" fill="#FFFFFF" font-family="'Arial Black', sans-serif" font-size="34" font-weight="900">{p["total_contribs"] / 365:.1f} / d</text>
+    <text x="676" y="170" fill="#FFFFFF" fill-opacity="0.75" font-family="'Segoe UI', sans-serif" font-size="12">{p["active_days"]} active days</text>
     <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.88" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">2 / 6</text>
   </g>
 
@@ -665,6 +691,10 @@ def render_wrapped(p: dict[str, Any]) -> str:
     <text x="36" y="128" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="58" font-weight="900" letter-spacing="-1.5">{_esc(p["busiest_weekday_plural"])}</text>
     <text x="36" y="164" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">were my busiest day</text>
     <text x="36" y="192" fill="#FFFFFF" fill-opacity="0.85" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5">{p["busiest_weekday_count"]} contributions landed on a {_esc(p["busiest_weekday_singular"])} (peak: {p["busiest_count"]}).</text>
+    <rect x="652" y="72" width="212" height="114" rx="14" fill="#000000" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.2"/>
+    <text x="676" y="104" fill="#FFFFFF" fill-opacity="0.72" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.5">SINGLE-DAY PEAK</text>
+    <text x="676" y="148" fill="#FFFFFF" font-family="'Arial Black', sans-serif" font-size="34" font-weight="900">{p["busiest_count"]} commits</text>
+    <text x="676" y="170" fill="#FFFFFF" fill-opacity="0.75" font-family="'Segoe UI', sans-serif" font-size="12">Recorded on {_esc(_fmt_date(p["busiest_date"]))}</text>
     <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.88" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">4 / 6</text>
   </g>
 
@@ -673,6 +703,10 @@ def render_wrapped(p: dict[str, Any]) -> str:
     <text x="36" y="128" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="62" font-weight="900" letter-spacing="-1.8">{p["longest_streak"]} days</text>
     <text x="36" y="164" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">my longest streak</text>
     <text x="36" y="192" fill="#FFFFFF" fill-opacity="0.85" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5">Showing up, day after day. Current streak: {p["current_streak"]}d.</text>
+    <rect x="652" y="72" width="212" height="114" rx="14" fill="#000000" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.2"/>
+    <text x="676" y="104" fill="#FFFFFF" fill-opacity="0.72" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.5">ACTIVE STREAK</text>
+    <text x="676" y="148" fill="#FFFFFF" font-family="'Arial Black', sans-serif" font-size="34" font-weight="900">{p["current_streak"]} days</text>
+    <text x="676" y="170" fill="#FFFFFF" fill-opacity="0.75" font-family="'Segoe UI', sans-serif" font-size="12">And counting</text>
     <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.88" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">5 / 6</text>
   </g>
 
@@ -681,6 +715,10 @@ def render_wrapped(p: dict[str, Any]) -> str:
     <text x="36" y="128" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="56" font-weight="900" letter-spacing="-1.5">{_esc(star_name)}</text>
     <text x="36" y="164" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">my most-starred project · ★ {star_count}</text>
     <text x="36" y="192" fill="#FFFFFF" fill-opacity="0.85" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5">Built in the open.</text>
+    <rect x="652" y="72" width="212" height="114" rx="14" fill="#000000" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.2"/>
+    <text x="676" y="104" fill="#FFFFFF" fill-opacity="0.72" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.5">PUBLIC REPOS</text>
+    <text x="676" y="148" fill="#FFFFFF" font-family="'Arial Black', sans-serif" font-size="34" font-weight="900">{len(p["repos"])} shipped</text>
+    <text x="676" y="170" fill="#FFFFFF" fill-opacity="0.75" font-family="'Segoe UI', sans-serif" font-size="12">Top: {_esc(star_name)}</text>
     <text x="{W - 36}" y="{H - 22}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.88" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">6 / 6</text>
   </g>
 
@@ -903,8 +941,11 @@ def render_activity(p: dict[str, Any]) -> str:
   <path d="{area_d}" fill="url(#areaGrad)"/>
   <path d="{line_d}" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" filter="url(#cyanGlow)"/>
 
-  <!-- Peak Marker & Callout -->
-  <circle cx="{pk_x:.1f}" cy="{pk_y:.1f}" r="11" fill="#38BDF8" fill-opacity="0.22"/>
+  <!-- Peak Marker & Callout (with live beacon pulse) -->
+  <circle cx="{pk_x:.1f}" cy="{pk_y:.1f}" r="11" fill="#38BDF8" fill-opacity="0.22">
+    <animate attributeName="r" values="7;18;7" dur="2.6s" repeatCount="indefinite"/>
+    <animate attributeName="fill-opacity" values="0.35;0.05;0.35" dur="2.6s" repeatCount="indefinite"/>
+  </circle>
   <circle cx="{pk_x:.1f}" cy="{pk_y:.1f}" r="4.5" fill="#060D1A" stroke="#7DD3FC" stroke-width="2.2"/>
   <rect x="{pill_x:.1f}" y="{pill_y:.1f}" width="{pill_w}" height="24" rx="12" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.6"/>
   <text x="{pill_x + pill_w / 2:.1f}" y="{pill_y + 15.5:.1f}" text-anchor="middle" fill="#E2E8F0" font-family="'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="600">Peak · {_esc(_fmt_date(peak_day["date"]))} · {peak_day["contributionCount"]}</text>
@@ -985,6 +1026,14 @@ def render_city(p: dict[str, Any]) -> str:
   <rect width="{W}" height="{H}" rx="14" fill="url(#cityBg)"/>
   <rect width="{W}" height="{H}" rx="14" fill="url(#cityGlow)"/>
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#2DD4BF" stroke-opacity="0.35"/>
+
+  <!-- Twinkling skyline stars -->
+  <g fill="#99F6E4">
+    <circle cx="520" cy="48" r="1.4"><animate attributeName="opacity" values="0.15;0.7;0.15" dur="3.8s" repeatCount="indefinite"/></circle>
+    <circle cx="680" cy="72" r="1.2"><animate attributeName="opacity" values="0.15;0.65;0.15" dur="4.4s" begin="1.1s" repeatCount="indefinite"/></circle>
+    <circle cx="790" cy="54" r="1.5"><animate attributeName="opacity" values="0.2;0.75;0.2" dur="3.2s" begin="0.6s" repeatCount="indefinite"/></circle>
+    <text x="615" y="42" font-size="9" fill-opacity="0.45">✦<animate attributeName="opacity" values="0.2;0.8;0.2" dur="4s" repeatCount="indefinite"/></text>
+  </g>
 
   <!-- Left Stats -->
   <text x="36" y="48" fill="#5EEAD4" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="2">CONTRIBUTION CITY</text>
@@ -1373,6 +1422,7 @@ def render_connect_header() -> str:
   <circle cx="34" cy="26" r="3.5" fill="#C8FF00"/>
   <text x="46" y="30" fill="#C8FF00" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">LET&apos;S CONNECT</text>
   <text x="34" y="55" fill="#FAFAFA" font-family="'Segoe UI', system-ui, sans-serif" font-size="21" font-weight="800" letter-spacing="-0.4">Open to collaborations, startups &amp; cool builds</text>
+  <text x="720" y="28" fill="#C8FF00" fill-opacity="0.35" font-size="10">✦<animate attributeName="opacity" values="0.2;0.75;0.2" dur="3.6s" repeatCount="indefinite"/></text>
   <text x="{W - 34}" y="44" text-anchor="end" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">LUCKNOW, INDIA</text>
 </svg>'''
 
@@ -1390,7 +1440,7 @@ def render_footer() -> str:
   <rect width="{W}" height="{H}" rx="12" fill="url(#ftBg)"/>
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
   <text x="{W / 2}" y="27" text-anchor="middle" fill="#CBD5E1" font-family="'Segoe UI', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="0.4">
-    Created with <tspan fill="#FB7185" font-size="14">♥</tspan> by <tspan fill="#FFFFFF" font-weight="700">शिवम चौधरी</tspan>
+    Created with <tspan fill="#FB7185" font-size="14">♥<animate attributeName="opacity" values="0.65;1;0.65" dur="1.8s" repeatCount="indefinite"/></tspan> by <tspan fill="#FFFFFF" font-weight="700">शिवम चौधरी</tspan>
   </text>
 </svg>'''
 

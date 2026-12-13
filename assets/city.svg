@@ -15,6 +15,14 @@
   <rect width="900" height="355" rx="14" fill="url(#cityGlow)"/>
   <rect x="0.5" y="0.5" width="899" height="354" rx="14" fill="none" stroke="#2DD4BF" stroke-opacity="0.35"/>
 
+  <!-- Twinkling skyline stars -->
+  <g fill="#99F6E4">
+    <circle cx="520" cy="48" r="1.4"><animate attributeName="opacity" values="0.15;0.7;0.15" dur="3.8s" repeatCount="indefinite"/></circle>
+    <circle cx="680" cy="72" r="1.2"><animate attributeName="opacity" values="0.15;0.65;0.15" dur="4.4s" begin="1.1s" repeatCount="indefinite"/></circle>
+    <circle cx="790" cy="54" r="1.5"><animate attributeName="opacity" values="0.2;0.75;0.2" dur="3.2s" begin="0.6s" repeatCount="indefinite"/></circle>
+    <text x="615" y="42" font-size="9" fill-opacity="0.45">✦<animate attributeName="opacity" values="0.2;0.8;0.2" dur="4s" repeatCount="indefinite"/></text>
+  </g>
+
   <!-- Left Stats -->
   <text x="36" y="48" fill="#5EEAD4" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="2">CONTRIBUTION CITY</text>
   <text x="36" y="88" fill="#FFFFFF" font-family="'Arial Black', 'Segoe UI', sans-serif" font-size="40" font-weight="900">987</text>
