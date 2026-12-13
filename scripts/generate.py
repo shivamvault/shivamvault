@@ -1007,13 +1007,25 @@ def _icon_svg(key: str, cache: dict[str, dict[str, str]], size: float) -> str:
         return f'<g transform="scale({scale:.4f})">{custom[key]}</g>'
     info = cache.get(key)
     if info and info.get("d"):
-        col = info.get("color", "#FFFFFF")
+        bright_overrides = {
+            "langchain": "#34D399",
+            "davinciresolve": "#60A5FA",
+            "audacity": "#60A5FA",
+            "virtualbox": "#60A5FA",
+            "mysql": "#60A5FA",
+            "postgresql": "#60A5FA",
+            "opencv": "#818CF8",
+            "cplusplus": "#38BDF8",
+            "githubactions": "#38BDF8",
+        }
+        col = bright_overrides.get(key, info.get("color", "#FFFFFF"))
         return f'<g transform="scale({scale:.4f})"><path d="{info["d"]}" fill="{col}"/></g>'
     return f'<circle cx="{size / 2:.1f}" cy="{size / 2:.1f}" r="{size / 3:.1f}" fill="#FFFFFF" fill-opacity="0.5"/>'
 
 
 def render_techstack() -> str:
-    W, H = 900, 520
+    W, H = 900, 276
+    dur = 24  # 6s per category * 4 categories
     cache = _load_icon_cache()
 
     categories = [
@@ -1023,14 +1035,12 @@ def render_techstack() -> str:
             "title": "Development & Engineering",
             "g1": "#9A3412",
             "g2": "#5C1D0C",
-            "x": 0,
-            "y": 0,
-            "w": 440,
-            "h": 288,
-            "cols": 9,
-            "tile": 38,
-            "gap": 7,
-            "icon_sz": 21,
+            "cols": 12,
+            "tile": 46,
+            "gap_x": 18,
+            "gap_y": 10,
+            "gy0": 96,
+            "icon_sz": 25,
             "icons": [
                 "c", "cplusplus", "openjdk", "python", "javascript", "typescript",
                 "html5", "css", "react", "nextdotjs", "vite", "tailwindcss", "bootstrap",
@@ -1046,14 +1056,12 @@ def render_techstack() -> str:
             "title": "AI, Data & Automation",
             "g1": "#B91C1C",
             "g2": "#6B1111",
-            "x": 460,
-            "y": 0,
-            "w": 440,
-            "h": 288,
             "cols": 9,
-            "tile": 38,
-            "gap": 7,
-            "icon_sz": 21,
+            "tile": 46,
+            "gap_x": 24,
+            "gap_y": 10,
+            "gy0": 96,
+            "icon_sz": 25,
             "icons": [
                 "tensorflow", "pytorch", "scikitlearn", "opencv", "huggingface", "langchain", "openai",
                 "anthropic", "googlegemini", "notebooklm", "perplexity", "githubcopilot", "cursor", "antigravity",
@@ -1068,14 +1076,12 @@ def render_techstack() -> str:
             "title": "Design & Creative",
             "g1": "#9D174D",
             "g2": "#5B1033",
-            "x": 0,
-            "y": 306,
-            "w": 440,
-            "h": 214,
             "cols": 7,
-            "tile": 46,
-            "gap": 10,
-            "icon_sz": 25,
+            "tile": 58,
+            "gap_x": 26,
+            "gap_y": 16,
+            "gy0": 108,
+            "icon_sz": 30,
             "icons": [
                 "figma", "ps", "ai", "id", "canva", "framer",
                 "pr", "davinciresolve", "capcut", "ae", "blender", "audacity", "obsstudio",
@@ -1087,14 +1093,12 @@ def render_techstack() -> str:
             "title": "Productivity & Collaboration",
             "g1": "#6D28D9",
             "g2": "#43188A",
-            "x": 460,
-            "y": 306,
-            "w": 440,
-            "h": 214,
             "cols": 7,
-            "tile": 46,
-            "gap": 10,
-            "icon_sz": 25,
+            "tile": 58,
+            "gap_x": 26,
+            "gap_y": 16,
+            "gy0": 108,
+            "icon_sz": 30,
             "icons": [
                 "word", "excel", "ppt", "outlook", "access",
                 "googledocs", "googlesheets", "googleslides", "googledrive", "googleforms",
@@ -1103,65 +1107,111 @@ def render_techstack() -> str:
         },
     ]
 
-    defs_svg: list[str] = []
-    cards_svg: list[str] = []
+    # Smooth 4-category gradient morphing via SMIL stop-color
+    c1_vals = ";".join(c["g1"] for c in categories) + ";" + categories[0]["g1"]
+    c2_vals = ";".join(c["g2"] for c in categories) + ";" + categories[0]["g2"]
+    kt_bg = "0;0.22;0.27;0.47;0.52;0.72;0.77;0.97;1"
+    c1_smooth = f"{categories[0]['g1']};{categories[0]['g1']};{categories[1]['g1']};{categories[1]['g1']};{categories[2]['g1']};{categories[2]['g1']};{categories[3]['g1']};{categories[3]['g1']};{categories[0]['g1']}"
+    c2_smooth = f"{categories[0]['g2']};{categories[0]['g2']};{categories[1]['g2']};{categories[1]['g2']};{categories[2]['g2']};{categories[2]['g2']};{categories[3]['g2']};{categories[3]['g2']};{categories[0]['g2']}"
 
-    for idx, cat in enumerate(categories):
-        cx, cy, cw, ch = cat["x"], cat["y"], cat["w"], cat["h"]
-        defs_svg.append(
-            f'<linearGradient id="catGrad{idx}" x1="0" y1="0" x2="1" y2="1">'
-            f'<stop offset="0%" stop-color="{cat["g1"]}"/>'
-            f'<stop offset="100%" stop-color="{cat["g2"]}"/>'
-            f'</linearGradient>'
+    # 4 cumulative progress bar segments (phase-locked to begin="0s")
+    seg_w = 198
+    seg_gap = 12
+    bars_svg: list[str] = []
+    for i in range(4):
+        bx = 36 + i * (seg_w + seg_gap)
+        t_start = i / 4.0
+        t_end = (i + 1) / 4.0
+        if i == 0:
+            kt = f"0;{t_end:.4f};0.985;1"
+            vals = f"0;{seg_w};{seg_w};0"
+        elif i < 3:
+            kt = f"0;{t_start:.4f};{t_end:.4f};0.985;1"
+            vals = f"0;0;{seg_w};{seg_w};0"
+        else:
+            kt = f"0;{t_start:.4f};0.985;1"
+            vals = f"0;0;{seg_w};0"
+        bars_svg.append(
+            f'<rect x="{bx}" y="18" width="{seg_w}" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.26"/>'
+            f'<rect x="{bx}" y="18" width="0" height="4" rx="2" fill="#FFFFFF">'
+            f'<animate attributeName="width" values="{vals}" keyTimes="{kt}" '
+            f'dur="{dur}s" begin="0s" repeatCount="indefinite"/>'
+            f'</rect>'
         )
 
-        # 4-segment story progress bar at top of each card
-        seg_w = (cw - 44 - 3 * 6) / 4.0
-        bars = []
-        for s in range(4):
-            sx = cx + 22 + s * (seg_w + 6)
-            opacity = "0.95" if s <= idx else "0.28"
-            bars.append(f'<rect x="{sx:.1f}" y="{cy + 16}" width="{seg_w:.1f}" height="3.5" rx="1.75" fill="#FFFFFF" fill-opacity="{opacity}"/>')
+    # Silky CSS cross-fades for the 4 categories
+    cat_css = """
+      .tc0, .tc1, .tc2, .tc3 { opacity: 0; will-change: opacity, transform; }
+      .tc0 { animation: tc0 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .tc1 { animation: tc1 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .tc2 { animation: tc2 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .tc3 { animation: tc3 24s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes tc0 { 0%,21%{opacity:1;transform:translateY(0)} 25%{opacity:0;transform:translateY(-6px)} 96%{opacity:0;transform:translateY(6px)} 100%{opacity:1;transform:translateY(0)} }
+      @keyframes tc1 { 0%,22%{opacity:0;transform:translateY(6px)} 26%,46%{opacity:1;transform:translateY(0)} 50%,100%{opacity:0;transform:translateY(-6px)} }
+      @keyframes tc2 { 0%,47%{opacity:0;transform:translateY(6px)} 51%,71%{opacity:1;transform:translateY(0)} 75%,100%{opacity:0;transform:translateY(-6px)} }
+      @keyframes tc3 { 0%,72%{opacity:0;transform:translateY(6px)} 76%,96%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-6px)} }
+    """
 
-        # Logo tiles grid
+    slides_svg: list[str] = []
+    for idx, cat in enumerate(categories):
         cols = cat["cols"]
         tile = cat["tile"]
-        gap = cat["gap"]
+        gx = cat["gap_x"]
+        gy = cat["gap_y"]
         isz = cat["icon_sz"]
-        grid_w = cols * tile + (cols - 1) * gap
-        gx0 = cx + (cw - grid_w) / 2.0
-        gy0 = cy + 92
+        grid_w = cols * tile + (cols - 1) * gx
+        x0 = (W - grid_w) / 2.0
+        y0 = cat["gy0"]
 
         tiles = []
         for i, key in enumerate(cat["icons"]):
             r = i // cols
             c = i % cols
-            tx = gx0 + c * (tile + gap)
-            ty = gy0 + r * (tile + gap)
+            tx = x0 + c * (tile + gx)
+            ty = y0 + r * (tile + gy)
             ix = tx + (tile - isz) / 2.0
             iy = ty + (tile - isz) / 2.0
             tiles.append(
-                f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{tile}" height="{tile}" rx="8" '
-                f'fill="#09090B" fill-opacity="0.58" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>'
+                f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{tile}" height="{tile}" rx="9" '
+                f'fill="#09090B" fill-opacity="0.58" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1"/>'
                 f'<g transform="translate({ix:.1f}, {iy:.1f})">{_icon_svg(key, cache, isz)}</g>'
             )
 
-        cards_svg.append(f'''
-  <g>
-    <rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="14" fill="url(#catGrad{idx})"/>
-    <rect x="{cx + 0.5}" y="{cy + 0.5}" width="{cw - 1}" height="{ch - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.18"/>
-    <text x="{cx + cw - 20}" y="{cy + ch - 14}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.11" font-family="'Arial Black', sans-serif" font-size="76" font-weight="900">{cat["wm"]}</text>
-    {"".join(bars)}
-    <text x="{cx + 22}" y="{cy + 44}" fill="#FFFFFF" fill-opacity="0.78" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="1.8">CATEGORY {cat["num"]}</text>
-    <text x="{cx + 22}" y="{cy + 70}" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.3">{_esc(cat["title"])}</text>
+        slides_svg.append(f'''
+  <g class="tc{idx}">
+    <text x="{W - 28}" y="{H - 18}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.1" font-family="'Arial Black', sans-serif" font-size="96" font-weight="900">{cat["wm"]}</text>
+    <text x="36" y="48" fill="#FFFFFF" fill-opacity="0.78" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">CATEGORY {cat["num"]}</text>
+    <text x="{W - 36}" y="48" text-anchor="end" fill="#FFFFFF" fill-opacity="0.78" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">{idx + 1} / 4</text>
+    <text x="36" y="76" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.4">{_esc(cat["title"])}</text>
     {"".join(tiles)}
   </g>''')
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+  <style>{cat_css}</style>
   <defs>
-    {"".join(defs_svg)}
+    <linearGradient id="techGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{categories[0]["g1"]}">
+        <animate attributeName="stop-color" values="{c1_smooth}" keyTimes="{kt_bg}" dur="{dur}s" begin="0s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="{categories[0]["g2"]}">
+        <animate attributeName="stop-color" values="{c2_smooth}" keyTimes="{kt_bg}" dur="{dur}s" begin="0s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+    <radialGradient id="techSheen" cx="0.85" cy="0.2" r="0.65">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.12"/>
+    </radialGradient>
   </defs>
-  {"".join(cards_svg)}
+
+  <rect width="{W}" height="{H}" rx="14" fill="url(#techGrad)"/>
+  <rect width="{W}" height="{H}" rx="14" fill="url(#techSheen)"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.18"/>
+
+  <!-- 4 Cumulative Category Progress Bars -->
+  {"".join(bars_svg)}
+
+  <!-- 4 Animated Category Slides -->
+  {"".join(slides_svg)}
 </svg>'''
 
 
