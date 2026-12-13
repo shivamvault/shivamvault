@@ -29,6 +29,6 @@
 <a href="https://www.instagram.com/ishivamch/"><img src="assets/connect-6.svg" width="13.8%" alt="Instagram Personal" /></a>
 <a href="https://www.instagram.com/ocdec/"><img src="assets/connect-7.svg" width="13.8%" alt="Instagram OCDEC" /></a>
 
-<img src="assets/footer.svg" width="100%" alt="Created with love by Shivam Chaudhary" />
+<img src="assets/footer.svg?v=2" width="100%" alt="Created with love by Shivam Chaudhary" />
 
 </div>
