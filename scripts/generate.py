@@ -410,7 +410,7 @@ def render_welcome() -> str:
 # ---------------------------------------------------------------------------
 
 def render_hero(p: dict[str, Any]) -> str:
-    W, H = 900, 412
+    W, H = 900, 385
     lime = "#C8FF00"
 
     avatar_tag = ""
@@ -441,9 +441,9 @@ def render_hero(p: dict[str, Any]) -> str:
     for px, pw, pcol, plabel, picon in pills:
         pills_svg.append(
             f'<g>'
-            f'<rect x="{px}" y="340" width="{pw}" height="30" rx="15" fill="#141419" fill-opacity="0.92" stroke="{pcol}" stroke-opacity="0.55" stroke-width="1.1"/>'
-            f'<g transform="translate({px + 12}, 347)">{picon}</g>'
-            f'<text x="{px + 34}" y="359" fill="#F4F4F5" font-family="\'Segoe UI\', system-ui, sans-serif" font-size="12" font-weight="600">{plabel}</text>'
+            f'<rect x="{px}" y="302" width="{pw}" height="30" rx="15" fill="#141419" fill-opacity="0.92" stroke="{pcol}" stroke-opacity="0.55" stroke-width="1.1"/>'
+            f'<g transform="translate({px + 12}, 309)">{picon}</g>'
+            f'<text x="{px + 34}" y="321" fill="#F4F4F5" font-family="\'Segoe UI\', system-ui, sans-serif" font-size="12" font-weight="600">{plabel}</text>'
             f'</g>'
         )
 
@@ -502,16 +502,12 @@ def render_hero(p: dict[str, Any]) -> str:
     <text x="36" y="242" fill="none" stroke="#E4E4E7" stroke-width="1.5" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="33" font-weight="900" letter-spacing="0.5">FULL-STACK</text>
     <text x="36" y="278" fill="none" stroke="#E4E4E7" stroke-width="1.5" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="33" font-weight="900" letter-spacing="0.5">DEVELOPER</text>
 
-    <!-- 2-Line Bio -->
-    <text x="36" y="305" fill="#D4D4D8" font-family="'Segoe UI', system-ui, sans-serif" font-size="13.5">Building web applications, exploring AI, designing</text>
-    <text x="36" y="324" fill="#D4D4D8" font-family="'Segoe UI', system-ui, sans-serif" font-size="13.5">digital experiences and turning ideas into real products.</text>
-
     <!-- 4 Role Pills -->
     {"".join(pills_svg)}
 
     <!-- Scroll Indicator -->
-    <text x="36" y="395" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.5">(SCROLL)</text>
-    <text x="100" y="396" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700">↓</text>
+    <text x="36" y="362" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.5">(SCROLL)</text>
+    <text x="100" y="363" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700">↓</text>
 
     <!-- Crisp Outer Border -->
     <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
