@@ -15,12 +15,6 @@
 <!-- 4. 90-Day Contribution Activity -->
 <img src="assets/activity.svg" width="100%" alt="Contribution Activity — @shivamvault" />
 
-</div>
-
-### The city I built this year
-
-<div align="center">
-
 <!-- 5. 3D Isometric Contribution City -->
 <img src="assets/city.svg" width="100%" alt="Contribution City — @shivamvault" />
 

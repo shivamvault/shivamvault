@@ -893,13 +893,14 @@ def render_city(p: dict[str, Any]) -> str:
 
     def iso_top_color(c: int) -> tuple[str, str, str]:
         if c == 0:
-            return ("#134E4A", "#0F3D3A", "#0B2E2C")
-        ratio = c / max_c
-        if ratio < 0.25:
-            return ("#2DD4BF", "#14B8A6", "#0D9488")
-        if ratio < 0.6:
-            return ("#5EEAD4", "#2DD4BF", "#0F766E")
-        return ("#A7F3D0", "#5EEAD4", "#14B8A6")
+            return ("#0E3A36", "#0A2B28", "#07201E")
+        if c <= 2:
+            return ("#1E6B63", "#15524C", "#0F3D38")
+        if c <= 5:
+            return ("#2DD4BF", "#149E8E", "#0D756A")
+        if c <= 12:
+            return ("#67F5DE", "#2DD4BF", "#149E8E")
+        return ("#CCFBF1", "#7FFFD4", "#2DD4BF")
 
     bars_svg: list[str] = []
     # Painter's algorithm: back-to-front (col ascending, row ascending)
