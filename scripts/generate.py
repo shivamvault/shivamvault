@@ -385,8 +385,8 @@ def render_welcome() -> str:
     </linearGradient>
     <linearGradient id="whiteGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="55%" stop-color="#FDE68A"/>
-      <stop offset="100%" stop-color="#D4A843"/>
+      <stop offset="55%" stop-color="#E4E4E7"/>
+      <stop offset="100%" stop-color="#9CA3AF"/>
     </linearGradient>
   </defs>
 
@@ -410,22 +410,42 @@ def render_welcome() -> str:
 # ---------------------------------------------------------------------------
 
 def render_hero(p: dict[str, Any]) -> str:
-    W, H = 900, 375
-    gold = "#DFB14B"
-    serif = "'Palatino Linotype', 'Book Antiqua', Georgia, serif"
+    W, H = 900, 412
+    lime = "#C8FF00"
 
     avatar_tag = ""
     photo_b64 = p.get("hero_photo_b64") or p.get("avatar_b64")
     if photo_b64:
         avatar_tag = f'''
   <g clip-path="url(#heroClip)">
-    <image href="data:image/jpeg;base64,{photo_b64}" x="430" y="0" width="470" height="375" preserveAspectRatio="xMidYMid slice"/>
+    <image href="data:image/jpeg;base64,{photo_b64}" x="430" y="0" width="470" height="{H}" preserveAspectRatio="xMidYMid slice"/>
     <!-- Smooth left, top & bottom fades into dark editorial canvas -->
-    <rect x="420" y="0" width="240" height="375" fill="url(#fadeLeft)"/>
+    <rect x="420" y="0" width="240" height="{H}" fill="url(#fadeLeft)"/>
     <rect x="420" y="0" width="480" height="68" fill="url(#fadeTop)"/>
-    <rect x="420" y="255" width="480" height="120" fill="url(#fadeBottom)"/>
-    <rect x="430" y="0" width="470" height="375" fill="url(#vignetteRight)" opacity="0.5"/>
+    <rect x="420" y="{H - 125}" width="480" height="125" fill="url(#fadeBottom)"/>
+    <rect x="430" y="0" width="470" height="{H}" fill="url(#vignetteRight)" opacity="0.5"/>
   </g>'''
+
+    # 4 Role Pills (Developer, Designer, AI Explorer, Builder)
+    pills = [
+        (36,  118, "#C8FF00", "Developer",
+         '<path d="M5.5 5L2 8l3.5 3M10.5 5L14 8l-3.5 3M9 3.5l-2 9" fill="none" stroke="#C8FF00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'),
+        (164, 110, "#A855F7", "Designer",
+         '<path d="M8 2.5L14 5.8 8 9 2 5.8 8 2.5zM2 8.5L8 11.7 14 8.5M2 11.2L8 14.4 14 11.2" fill="none" stroke="#C084FC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'),
+        (284, 120, "#38BDF8", "AI Explorer",
+         '<rect x="4.5" y="4.5" width="7" height="7" rx="1.2" fill="none" stroke="#38BDF8" stroke-width="1.4"/><path d="M6.5 2v2.5M9.5 2v2.5M6.5 11.5V14M9.5 11.5V14M2 6.5h2.5M2 9.5h2.5M11.5 6.5H14M11.5 9.5H14" stroke="#38BDF8" stroke-width="1.3" stroke-linecap="round"/>'),
+        (414, 100, "#F59E0B", "Builder",
+         '<path d="M9.5 2.5c2.2 0 4 1.8 4 4 0 2.5-2.5 5-5 6.5l-2.5-2.5C7.5 8 10 5.5 9.5 2.5z" fill="none" stroke="#FBBF24" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 10.5L3.5 12.5M7 6.5h.1" stroke="#FBBF24" stroke-width="1.6" stroke-linecap="round"/>'),
+    ]
+    pills_svg = []
+    for px, pw, pcol, plabel, picon in pills:
+        pills_svg.append(
+            f'<g>'
+            f'<rect x="{px}" y="340" width="{pw}" height="30" rx="15" fill="#141419" fill-opacity="0.92" stroke="{pcol}" stroke-opacity="0.55" stroke-width="1.1"/>'
+            f'<g transform="translate({px + 12}, 347)">{picon}</g>'
+            f'<text x="{px + 34}" y="359" fill="#F4F4F5" font-family="\'Segoe UI\', system-ui, sans-serif" font-size="12" font-weight="600">{plabel}</text>'
+            f'</g>'
+        )
 
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   <defs>
@@ -470,20 +490,28 @@ def render_hero(p: dict[str, Any]) -> str:
     <text x="{W - 36}" y="27" text-anchor="end" fill="#D4D4D8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">BASED IN LUCKNOW</text>
 
     <!-- Left Editorial Typography -->
-    <rect x="36" y="68" width="10" height="10" fill="{gold}" rx="1.5"/>
-    <text x="55" y="77" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" letter-spacing="2.2">HELLO, I&apos;M</text>
+    <rect x="36" y="64" width="11" height="11" fill="{lime}" rx="1.5"/>
+    <text x="56" y="74" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="2.2">HI, I&apos;M</text>
 
-    <!-- Main Editorial Serif Name -->
-    <text x="34" y="142" fill="#FAFAFA" font-family="{serif}" font-size="64" font-weight="700" letter-spacing="-0.8">Shivam</text>
-    <text x="34" y="206" fill="{gold}" font-family="{serif}" font-size="68" font-style="italic" font-weight="600" letter-spacing="-0.5">Chaudhary</text>
+    <!-- Main Bold 2-Line Display Name -->
+    <text x="34" y="138" fill="#FAFAFA" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="66" font-weight="900" letter-spacing="-2">SHIVAM</text>
+    <text x="34" y="194" fill="#FAFAFA" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="56" font-weight="900" letter-spacing="-1.8">CHAUDHARY</text>
+    <rect x="432" y="180" width="14" height="14" fill="{lime}" rx="2"/>
 
-    <!-- Editorial Subtitle -->
-    <text x="36" y="256" fill="none" stroke="#E4E4E7" stroke-width="1.2" font-family="{serif}" font-size="32" font-style="italic" font-weight="600" letter-spacing="0.4">Full-Stack</text>
-    <text x="36" y="294" fill="none" stroke="{gold}" stroke-width="1.2" font-family="{serif}" font-size="32" font-style="italic" font-weight="600" letter-spacing="0.4">Developer</text>
+    <!-- Outlined Subtitle -->
+    <text x="36" y="242" fill="none" stroke="#E4E4E7" stroke-width="1.5" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="33" font-weight="900" letter-spacing="0.5">FULL-STACK</text>
+    <text x="36" y="278" fill="none" stroke="#E4E4E7" stroke-width="1.5" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="33" font-weight="900" letter-spacing="0.5">DEVELOPER</text>
+
+    <!-- 2-Line Bio -->
+    <text x="36" y="305" fill="#D4D4D8" font-family="'Segoe UI', system-ui, sans-serif" font-size="13.5">Building web applications, exploring AI, designing</text>
+    <text x="36" y="324" fill="#D4D4D8" font-family="'Segoe UI', system-ui, sans-serif" font-size="13.5">digital experiences and turning ideas into real products.</text>
+
+    <!-- 4 Role Pills -->
+    {"".join(pills_svg)}
 
     <!-- Scroll Indicator -->
-    <text x="36" y="344" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.5">(SCROLL)</text>
-    <text x="104" y="345" fill="{gold}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">↓</text>
+    <text x="36" y="395" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.5">(SCROLL)</text>
+    <text x="100" y="396" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700">↓</text>
 
     <!-- Crisp Outer Border -->
     <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
@@ -1183,7 +1211,7 @@ def render_techstack() -> str:
   <g class="tc{idx}">
     <text x="36" y="48" fill="#FFFFFF" fill-opacity="0.78" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">CATEGORY {cat["num"]}</text>
     <text x="{W - 36}" y="48" text-anchor="end" fill="#FFFFFF" fill-opacity="0.78" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">{idx + 1} / 4</text>
-    <text x="36" y="76" fill="#FFFFFF" font-family="'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="25" font-weight="700" letter-spacing="-0.2">{_esc(cat["title"])}</text>
+    <text x="36" y="76" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.4">{_esc(cat["title"])}</text>
     {"".join(tiles)}
   </g>''')
 
@@ -1237,9 +1265,9 @@ def render_connect_header() -> str:
   <rect width="{W}" height="{H}" rx="14" fill="url(#chBg)"/>
   <rect width="{W}" height="{H}" rx="14" fill="url(#chGlow)"/>
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.15"/>
-  <circle cx="34" cy="26" r="3.5" fill="#DFB14B"/>
-  <text x="46" y="30" fill="#DFB14B" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">LET&apos;S CONNECT</text>
-  <text x="34" y="56" fill="#FAFAFA" font-family="'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="22" font-style="italic" font-weight="600" letter-spacing="0.2">Open to collaborations, startups &amp; cool builds</text>
+  <circle cx="34" cy="26" r="3.5" fill="#C8FF00"/>
+  <text x="46" y="30" fill="#C8FF00" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">LET&apos;S CONNECT</text>
+  <text x="34" y="55" fill="#FAFAFA" font-family="'Segoe UI', system-ui, sans-serif" font-size="21" font-weight="800" letter-spacing="-0.4">Open to collaborations, startups &amp; cool builds</text>
   <text x="{W - 34}" y="44" text-anchor="end" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">LUCKNOW, INDIA</text>
 </svg>'''
 
