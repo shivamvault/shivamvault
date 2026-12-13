@@ -1222,32 +1222,43 @@ def render_techstack() -> str:
 
 def render_connect_cards() -> list[tuple[str, str]]:
     cache = _load_icon_cache()
+    # (filename, icon_key, label, accent, grad_top, grad_bottom)
     items = [
-        ("connect-1.svg", "vercel",    "ocdec.vercel.app", "#C8FF00"),
-        ("connect-2.svg", "gmail",     "Email",            "#EA4335"),
-        ("connect-3.svg", "github",    "@shivamvault",     "#FFFFFF"),
-        ("connect-4.svg", "linkedin",  "in/ocdec",         "#0A66C2"),
-        ("connect-5.svg", "x",         "@shivam_ocdec",    "#E4E4E7"),
-        ("connect-6.svg", "instagram", "@ishivamch",       "#E4405F"),
-        ("connect-7.svg", "instagram", "@ocdec",           "#F59E0B"),
+        ("connect-1.svg", "vercel",    "ocdec.vercel.app", "#C8FF00", "#182E08", "#0A1205"),
+        ("connect-2.svg", "gmail",     "Email",            "#EA4335", "#340D0D", "#150506"),
+        ("connect-3.svg", "github",    "@shivamvault",     "#CBD5E1", "#1B2234", "#0B0E18"),
+        ("connect-4.svg", "linkedin",  "in/ocdec",         "#38BDF8", "#0A2547", "#061224"),
+        ("connect-5.svg", "x",         "@shivam_ocdec",    "#A78BFA", "#1D1633", "#0B0814"),
+        ("connect-6.svg", "instagram", "@ishivamch",       "#FB7185", "#3B0E24", "#180610"),
+        ("connect-7.svg", "instagram", "@ocdec",           "#FBBF24", "#382006", "#160C03"),
     ]
     W, H = 122, 64
     out: list[tuple[str, str]] = []
-    for fname, icon_key, label, accent in items:
+    for idx, (fname, icon_key, label, accent, g1, g2) in enumerate(items):
         isz = 22
         ix = (W - isz) / 2.0
         iy = 11.0
         svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   <defs>
-    <linearGradient id="cb" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#111115"/>
-      <stop offset="100%" stop-color="#09090B"/>
+    <linearGradient id="cb{idx}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{g1}"/>
+      <stop offset="100%" stop-color="{g2}"/>
+    </linearGradient>
+    <radialGradient id="cglow{idx}" cx="0.5" cy="0.32" r="0.55">
+      <stop offset="0%" stop-color="{accent}" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="{accent}" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="csheen{idx}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.1"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect width="{W}" height="{H}" rx="12" fill="url(#cb)"/>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="{accent}" stroke-opacity="0.28"/>
+  <rect width="{W}" height="{H}" rx="12" fill="url(#cb{idx})"/>
+  <rect width="{W}" height="{H}" rx="12" fill="url(#cglow{idx})"/>
+  <rect width="{W}" height="{H}" rx="12" fill="url(#csheen{idx})"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="{accent}" stroke-opacity="0.42"/>
   <g transform="translate({ix:.1f}, {iy:.1f})">{_icon_svg(icon_key, cache, isz)}</g>
-  <text x="{W / 2:.1f}" y="51" text-anchor="middle" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10" font-weight="600">{_esc(label)}</text>
+  <text x="{W / 2:.1f}" y="51" text-anchor="middle" fill="#F4F4F5" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10" font-weight="700">{_esc(label)}</text>
 </svg>'''
         out.append((fname, svg))
     return out

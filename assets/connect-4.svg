@@ -1,12 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="122" height="64" viewBox="0 0 122 64">
   <defs>
-    <linearGradient id="cb" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#111115"/>
-      <stop offset="100%" stop-color="#09090B"/>
+    <linearGradient id="cb3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A2547"/>
+      <stop offset="100%" stop-color="#061224"/>
+    </linearGradient>
+    <radialGradient id="cglow3" cx="0.5" cy="0.32" r="0.55">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="csheen3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.1"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect width="122" height="64" rx="12" fill="url(#cb)"/>
-  <rect x="0.5" y="0.5" width="121" height="63" rx="12" fill="none" stroke="#0A66C2" stroke-opacity="0.28"/>
+  <rect width="122" height="64" rx="12" fill="url(#cb3)"/>
+  <rect width="122" height="64" rx="12" fill="url(#cglow3)"/>
+  <rect width="122" height="64" rx="12" fill="url(#csheen3)"/>
+  <rect x="0.5" y="0.5" width="121" height="63" rx="12" fill="none" stroke="#38BDF8" stroke-opacity="0.42"/>
   <g transform="translate(50.0, 11.0)"><g transform="scale(0.9167)"><rect x="2" y="2" width="20" height="20" rx="4" fill="#0A66C2"/><path d="M7.5 10v7M7.5 7v.5M11 17v-4.2c0-1.6 1-2.5 2.3-2.5 1.3 0 2.2.9 2.2 2.5V17M11 10v7" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g>
-  <text x="61.0" y="51" text-anchor="middle" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10" font-weight="600">in/ocdec</text>
+  <text x="61.0" y="51" text-anchor="middle" fill="#F4F4F5" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10" font-weight="700">in/ocdec</text>
 </svg>
