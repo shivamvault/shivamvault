@@ -49,21 +49,20 @@
     <text x="864" y="27" text-anchor="end" fill="#D4D4D8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">BASED IN LUCKNOW</text>
 
     <!-- Left Editorial Typography -->
-    <rect x="36" y="68" width="11" height="11" fill="#C8FF00" rx="1.5"/>
-    <text x="56" y="78" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="2.2">HI, I&apos;M</text>
+    <rect x="36" y="68" width="10" height="10" fill="#DFB14B" rx="1.5"/>
+    <text x="55" y="77" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" letter-spacing="2.2">HELLO, I&apos;M</text>
 
-    <!-- Main Bold 2-Line Display Name -->
-    <text x="34" y="144" fill="#FAFAFA" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="66" font-weight="900" letter-spacing="-2">SHIVAM</text>
-    <text x="34" y="202" fill="#FAFAFA" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="56" font-weight="900" letter-spacing="-1.8">CHAUDHARY</text>
-    <rect x="432" y="188" width="14" height="14" fill="#C8FF00" rx="2"/>
+    <!-- Main Editorial Serif Name -->
+    <text x="34" y="142" fill="#FAFAFA" font-family="'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="64" font-weight="700" letter-spacing="-0.8">Shivam</text>
+    <text x="34" y="206" fill="#DFB14B" font-family="'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="68" font-style="italic" font-weight="600" letter-spacing="-0.5">Chaudhary</text>
 
-    <!-- Outlined Subtitle -->
-    <text x="36" y="256" fill="none" stroke="#E4E4E7" stroke-width="1.5" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="34" font-weight="900" letter-spacing="0.5">FULL-STACK</text>
-    <text x="36" y="294" fill="none" stroke="#E4E4E7" stroke-width="1.5" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="34" font-weight="900" letter-spacing="0.5">DEVELOPER</text>
+    <!-- Editorial Subtitle -->
+    <text x="36" y="256" fill="none" stroke="#E4E4E7" stroke-width="1.2" font-family="'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="32" font-style="italic" font-weight="600" letter-spacing="0.4">Full-Stack</text>
+    <text x="36" y="294" fill="none" stroke="#DFB14B" stroke-width="1.2" font-family="'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="32" font-style="italic" font-weight="600" letter-spacing="0.4">Developer</text>
 
     <!-- Scroll Indicator -->
     <text x="36" y="344" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.5">(SCROLL)</text>
-    <text x="104" y="345" fill="#C8FF00" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">↓</text>
+    <text x="104" y="345" fill="#DFB14B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">↓</text>
 
     <!-- Crisp Outer Border -->
     <rect x="0.5" y="0.5" width="899" height="374" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>

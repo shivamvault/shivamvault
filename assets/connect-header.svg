@@ -13,8 +13,8 @@
   <rect width="900" height="74" rx="14" fill="url(#chBg)"/>
   <rect width="900" height="74" rx="14" fill="url(#chGlow)"/>
   <rect x="0.5" y="0.5" width="899" height="73" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.15"/>
-  <circle cx="34" cy="26" r="3.5" fill="#C8FF00"/>
-  <text x="46" y="30" fill="#C8FF00" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">LET&apos;S CONNECT</text>
-  <text x="34" y="55" fill="#FAFAFA" font-family="'Segoe UI', system-ui, sans-serif" font-size="21" font-weight="800" letter-spacing="-0.4">Open to collaborations, startups &amp; cool builds</text>
+  <circle cx="34" cy="26" r="3.5" fill="#DFB14B"/>
+  <text x="46" y="30" fill="#DFB14B" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">LET&apos;S CONNECT</text>
+  <text x="34" y="56" fill="#FAFAFA" font-family="'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="22" font-style="italic" font-weight="600" letter-spacing="0.2">Open to collaborations, startups &amp; cool builds</text>
   <text x="866" y="44" text-anchor="end" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">LUCKNOW, INDIA</text>
 </svg>

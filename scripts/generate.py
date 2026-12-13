@@ -385,8 +385,8 @@ def render_welcome() -> str:
     </linearGradient>
     <linearGradient id="whiteGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="55%" stop-color="#E4E4E7"/>
-      <stop offset="100%" stop-color="#9CA3AF"/>
+      <stop offset="55%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#D4A843"/>
     </linearGradient>
   </defs>
 
@@ -411,7 +411,8 @@ def render_welcome() -> str:
 
 def render_hero(p: dict[str, Any]) -> str:
     W, H = 900, 375
-    lime = "#C8FF00"
+    gold = "#DFB14B"
+    serif = "'Palatino Linotype', 'Book Antiqua', Georgia, serif"
 
     avatar_tag = ""
     photo_b64 = p.get("hero_photo_b64") or p.get("avatar_b64")
@@ -469,21 +470,20 @@ def render_hero(p: dict[str, Any]) -> str:
     <text x="{W - 36}" y="27" text-anchor="end" fill="#D4D4D8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">BASED IN LUCKNOW</text>
 
     <!-- Left Editorial Typography -->
-    <rect x="36" y="68" width="11" height="11" fill="{lime}" rx="1.5"/>
-    <text x="56" y="78" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="2.2">HI, I&apos;M</text>
+    <rect x="36" y="68" width="10" height="10" fill="{gold}" rx="1.5"/>
+    <text x="55" y="77" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" letter-spacing="2.2">HELLO, I&apos;M</text>
 
-    <!-- Main Bold 2-Line Display Name -->
-    <text x="34" y="144" fill="#FAFAFA" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="66" font-weight="900" letter-spacing="-2">SHIVAM</text>
-    <text x="34" y="202" fill="#FAFAFA" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="56" font-weight="900" letter-spacing="-1.8">CHAUDHARY</text>
-    <rect x="432" y="188" width="14" height="14" fill="{lime}" rx="2"/>
+    <!-- Main Editorial Serif Name -->
+    <text x="34" y="142" fill="#FAFAFA" font-family="{serif}" font-size="64" font-weight="700" letter-spacing="-0.8">Shivam</text>
+    <text x="34" y="206" fill="{gold}" font-family="{serif}" font-size="68" font-style="italic" font-weight="600" letter-spacing="-0.5">Chaudhary</text>
 
-    <!-- Outlined Subtitle -->
-    <text x="36" y="256" fill="none" stroke="#E4E4E7" stroke-width="1.5" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="34" font-weight="900" letter-spacing="0.5">FULL-STACK</text>
-    <text x="36" y="294" fill="none" stroke="#E4E4E7" stroke-width="1.5" font-family="'Arial Black', 'Impact', 'Segoe UI', sans-serif" font-size="34" font-weight="900" letter-spacing="0.5">DEVELOPER</text>
+    <!-- Editorial Subtitle -->
+    <text x="36" y="256" fill="none" stroke="#E4E4E7" stroke-width="1.2" font-family="{serif}" font-size="32" font-style="italic" font-weight="600" letter-spacing="0.4">Full-Stack</text>
+    <text x="36" y="294" fill="none" stroke="{gold}" stroke-width="1.2" font-family="{serif}" font-size="32" font-style="italic" font-weight="600" letter-spacing="0.4">Developer</text>
 
     <!-- Scroll Indicator -->
     <text x="36" y="344" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.5">(SCROLL)</text>
-    <text x="104" y="345" fill="{lime}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">↓</text>
+    <text x="104" y="345" fill="{gold}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">↓</text>
 
     <!-- Crisp Outer Border -->
     <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
@@ -1183,7 +1183,7 @@ def render_techstack() -> str:
   <g class="tc{idx}">
     <text x="36" y="48" fill="#FFFFFF" fill-opacity="0.78" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">CATEGORY {cat["num"]}</text>
     <text x="{W - 36}" y="48" text-anchor="end" fill="#FFFFFF" fill-opacity="0.78" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">{idx + 1} / 4</text>
-    <text x="36" y="76" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.4">{_esc(cat["title"])}</text>
+    <text x="36" y="76" fill="#FFFFFF" font-family="'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="25" font-weight="700" letter-spacing="-0.2">{_esc(cat["title"])}</text>
     {"".join(tiles)}
   </g>''')
 
@@ -1237,9 +1237,9 @@ def render_connect_header() -> str:
   <rect width="{W}" height="{H}" rx="14" fill="url(#chBg)"/>
   <rect width="{W}" height="{H}" rx="14" fill="url(#chGlow)"/>
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.15"/>
-  <circle cx="34" cy="26" r="3.5" fill="#C8FF00"/>
-  <text x="46" y="30" fill="#C8FF00" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">LET&apos;S CONNECT</text>
-  <text x="34" y="55" fill="#FAFAFA" font-family="'Segoe UI', system-ui, sans-serif" font-size="21" font-weight="800" letter-spacing="-0.4">Open to collaborations, startups &amp; cool builds</text>
+  <circle cx="34" cy="26" r="3.5" fill="#DFB14B"/>
+  <text x="46" y="30" fill="#DFB14B" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">LET&apos;S CONNECT</text>
+  <text x="34" y="56" fill="#FAFAFA" font-family="'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="22" font-style="italic" font-weight="600" letter-spacing="0.2">Open to collaborations, startups &amp; cool builds</text>
   <text x="{W - 34}" y="44" text-anchor="end" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">LUCKNOW, INDIA</text>
 </svg>'''
 
