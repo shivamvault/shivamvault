@@ -23,7 +23,7 @@
 <div align="center">
 
 <!-- 3b. Tech Stack Showcase (Logos Only + Pull-String Overhead Light) -->
-<img src="assets/techstack.svg" width="100%" alt="Tech Arsenal — @shivamvault" />
+<img src="assets/techstack.svg?v=2" width="100%" alt="Tech Arsenal — @shivamvault" />
 
 <!-- 4. 90-Day Contribution Activity -->
 <img src="assets/activity.svg" width="100%" alt="Contribution Activity — @shivamvault" />
