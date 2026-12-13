@@ -310,7 +310,7 @@ def _esc(text: str) -> str:
 # ---------------------------------------------------------------------------
 
 def render_welcome() -> str:
-    W, H = 900, 56
+    W, H = 900, 72
     ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
     now_ist = dt.datetime.now(ist)
     date_day_str = now_ist.strftime("%a · %b %d, %Y").upper()
@@ -365,9 +365,9 @@ def render_welcome() -> str:
         styles.append(f".g{i} {{ opacity: 0; animation: g{i} {total_dur:.1f}s cubic-bezier(0.4, 0, 0.2, 1) infinite; will-change: opacity, transform; }}")
         styles.append(kf)
         texts.append(
-            f'<text x="{W / 2}" y="36" text-anchor="middle" class="g{i}" '
+            f'<text x="{W / 2}" y="45" text-anchor="middle" class="g{i}" '
             f'fill="url(#whiteGrad)" font-family="\'Georgia\', \'Palatino Linotype\', \'Book Antiqua\', \'Noto Sans Devanagari\', serif" '
-            f'font-size="24" font-style="italic" font-weight="600" letter-spacing="0.8">{_esc(word)}</text>'
+            f'font-size="29" font-style="italic" font-weight="600" letter-spacing="0.8">{_esc(word)}</text>'
         )
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
@@ -393,15 +393,24 @@ def render_welcome() -> str:
   <rect width="{W}" height="{H}" rx="12" fill="url(#welBg)"/>
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
 
-  <!-- Left: Date & Day -->
-  <circle cx="26" cy="28" r="4" fill="#C8FF00"/>
-  <text x="40" y="33" fill="#D4D4D8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.4">{_esc(date_day_str)}</text>
+  <!-- Left: Calendar Icon + Date & Day -->
+  <g transform="translate(26, 27)">
+    <rect x="1" y="2.5" width="14" height="12.5" rx="2.5" fill="none" stroke="#E4E4E7" stroke-width="1.5"/>
+    <line x1="1" y1="6.5" x2="15" y2="6.5" stroke="#C8FF00" stroke-width="1.5"/>
+    <line x1="5" y1="0.8" x2="5" y2="3.8" stroke="#C8FF00" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="11" y1="0.8" x2="11" y2="3.8" stroke="#C8FF00" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+  <text x="50" y="41" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14.5" font-weight="600" letter-spacing="1.4">{_esc(date_day_str)}</text>
 
   <!-- Center: 14-Language Gradient Greeting -->
   {"".join(texts)}
 
-  <!-- Right: Time (IST) -->
-  <text x="{W - 24}" y="33" text-anchor="end" fill="#D4D4D8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.4">{_esc(time_str)}</text>
+  <!-- Right: Clock Icon + Time (IST) -->
+  <g transform="translate({W - 172}, 28)">
+    <circle cx="8" cy="8" r="6.8" fill="none" stroke="#E4E4E7" stroke-width="1.5"/>
+    <polyline points="8,4.2 8,8.2 10.8,9.8" fill="none" stroke="#C8FF00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="{W - 26}" y="41" text-anchor="end" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14.5" font-weight="600" letter-spacing="1.4">{_esc(time_str)}</text>
 </svg>'''
 
 
