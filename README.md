@@ -9,21 +9,8 @@
 <!-- 2. 2026 on GitHub (6-Slide Wrapped Story) -->
 <img src="assets/wrapped.svg" width="100%" alt="2026 on GitHub — @shivamvault" />
 
-</div>
-
-### Continue building <sub><sup>`most recently updated`</sup></sub>
-
-<div align="center">
-  <a href="https://github.com/shivamvault/OCDEC_LIFE"><img src="assets/continue-1.svg" width="24%" alt="OCDEC LIFE" /></a>
-  <a href="https://github.com/shivamvault/OCdec"><img src="assets/continue-2.svg" width="24%" alt="OCdec" /></a>
-  <a href="https://github.com/shivamvault/Snake_Ocdec"><img src="assets/continue-3.svg" width="24%" alt="Snake Ocdec" /></a>
-  <a href="https://github.com/shivamvault/priv"><img src="assets/continue-4.svg" width="24%" alt="priv" /></a>
-</div>
-
-<div align="center">
-
-<!-- 3b. Tech Stack Showcase (Logos Only + Pull-String Overhead Light) -->
-<img src="assets/techstack.svg?v=2" width="100%" alt="Tech Arsenal — @shivamvault" />
+<!-- 3. Tech Stack Showcase (4 Categories · Animated Story Card) -->
+<img src="assets/techstack.svg" width="100%" alt="Tech Arsenal — @shivamvault" />
 
 <!-- 4. 90-Day Contribution Activity -->
 <img src="assets/activity.svg" width="100%" alt="Contribution Activity — @shivamvault" />
