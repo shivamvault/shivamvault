@@ -1179,7 +1179,6 @@ def render_techstack() -> str:
 
         slides_svg.append(f'''
   <g class="tc{idx}">
-    <text x="{W - 28}" y="{H - 18}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.1" font-family="'Arial Black', sans-serif" font-size="96" font-weight="900">{cat["wm"]}</text>
     <text x="36" y="48" fill="#FFFFFF" fill-opacity="0.78" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.8">CATEGORY {cat["num"]}</text>
     <text x="{W - 36}" y="48" text-anchor="end" fill="#FFFFFF" fill-opacity="0.78" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">{idx + 1} / 4</text>
     <text x="36" y="76" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.4">{_esc(cat["title"])}</text>
