@@ -972,19 +972,19 @@ def render_city(p: dict[str, Any]) -> str:
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   <defs>
     <linearGradient id="cityBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#052321"/>
-      <stop offset="55%" stop-color="#093B36"/>
-      <stop offset="100%" stop-color="#041917"/>
+      <stop offset="0%" stop-color="#0C4A43"/>
+      <stop offset="50%" stop-color="#113F52"/>
+      <stop offset="100%" stop-color="#072129"/>
     </linearGradient>
-    <radialGradient id="cityGlow" cx="0.65" cy="0.45" r="0.55">
-      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#052321" stop-opacity="0"/>
+    <radialGradient id="cityGlow" cx="0.68" cy="0.42" r="0.6">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0C4A43" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <rect width="{W}" height="{H}" rx="14" fill="url(#cityBg)"/>
   <rect width="{W}" height="{H}" rx="14" fill="url(#cityGlow)"/>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#2DD4BF" stroke-opacity="0.28"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#2DD4BF" stroke-opacity="0.35"/>
 
   <!-- Left Stats -->
   <text x="36" y="48" fill="#5EEAD4" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="2">CONTRIBUTION CITY</text>
