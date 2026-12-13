@@ -965,116 +965,203 @@ def render_city(p: dict[str, Any]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 6. Tech Stack Showcase (Logos Only · Overhead Lamp · Pull-String Toggle)
+# 6. Tech Stack Showcase (4-Category 2x2 Gradient Cards · Premium Logos Only)
 # ---------------------------------------------------------------------------
 
-def _tech_icons() -> list[tuple[str, str]]:
-    """Returns 15 (accent_color, inner_svg_at_0_0_to_32_32) logo-only tuples."""
-    return [
-        # 1. HTML5
-        ("#E34F26", '<path d="M5 3h22l-2 22-9 3-9-3L5 3z" fill="#E34F26"/><path d="M16 5v21.2l7.2-2.4L24.8 5H16z" fill="#EF652A"/><path d="M16 11H10.5l.4 4.2H16v3.4h-4.7l.3 3.2L16 23v3.2l-6.6-2-.8-9.2h-.1L8 8.2h8V11z" fill="#EBEBEB"/><path d="M16 11v-2.8h7.6l-.3 2.8H16zm0 4.2h5.2l-.5 5.4-4.7 1.4v3.2l6.6-2 .9-10.8H16v2.8z" fill="#FFF"/>'),
-        # 2. CSS3
-        ("#1572B6", '<path d="M5 3h22l-2 22-9 3-9-3L5 3z" fill="#1572B6"/><path d="M16 5v21.2l7.2-2.4L24.8 5H16z" fill="#33A9DC"/><path d="M9.5 8.2H16V11h-3.6l.2 2.4H16v2.8h-5.8l-.7-8zm.9 10.2h2.8l.2 2.2 2.6.8v3l-5.2-1.6-.4-4.4z" fill="#EBEBEB"/><path d="M16 8.2h6.8l-.7 8H16v-2.8h3.5l.2-2.4H16V8.2zm0 8h5.7l-.6 6.6L16 24.4v-3l2.7-.8.3-2.6H16v-1.8z" fill="#FFF"/>'),
-        # 3. JavaScript
-        ("#F7DF1E", '<rect x="3" y="3" width="26" height="26" rx="4" fill="#F7DF1E"/><text x="25" y="25" text-anchor="end" fill="#09090B" font-family="\'Arial Black\', sans-serif" font-size="14" font-weight="900">JS</text>'),
-        # 4. TypeScript
-        ("#3178C6", '<rect x="3" y="3" width="26" height="26" rx="4" fill="#3178C6"/><text x="25" y="25" text-anchor="end" fill="#FFFFFF" font-family="\'Arial Black\', sans-serif" font-size="14" font-weight="900">TS</text>'),
-        # 5. React
-        ("#61DAFB", '<circle cx="16" cy="16" r="2.8" fill="#61DAFB"/><g fill="none" stroke="#61DAFB" stroke-width="1.6"><ellipse cx="16" cy="16" rx="12.5" ry="4.8"/><ellipse cx="16" cy="16" rx="12.5" ry="4.8" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="12.5" ry="4.8" transform="rotate(120 16 16)"/></g>'),
-        # 6. Next.js
-        ("#E4E4E7", '<circle cx="16" cy="16" r="13" fill="#09090B" stroke="#E4E4E7" stroke-width="1.5"/><path d="M11.5 21.5V10.5l10.2 12.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="20.5" y1="10.5" x2="20.5" y2="18.2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>'),
-        # 7. Tailwind CSS
-        ("#38BDF8", '<path d="M16 9c-3.7 0-6 1.8-7 5.5 1.4-1.8 3-2.5 4.9-2 1.1.3 1.8 1.1 2.7 2 1.4 1.4 3 3 6.4 3 3.7 0 6-1.8 7-5.5-1.4 1.8-3 2.5-4.9 2-1.1-.3-1.8-1.1-2.7-2C21 10.6 19.4 9 16 9zm-7 8.5c-3.7 0-6 1.8-7 5.5 1.4-1.8 3-2.5 4.9-2 1.1.3 1.8 1.1 2.7 2 1.4 1.4 3 3 6.4 3 3.7 0 6-1.8 7-5.5-1.4 1.8-3 2.5-4.9 2-1.1-.3-1.8-1.1-2.7-2-1.4-1.4-3-3-6.4-3z" transform="scale(0.9) translate(2 2)" fill="#38BDF8"/>'),
-        # 8. Node.js
-        ("#5FA04E", '<polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="none" stroke="#5FA04E" stroke-width="2.2"/><text x="16" y="19.5" text-anchor="middle" fill="#5FA04E" font-family="\'Arial Black\', sans-serif" font-size="10.5" font-weight="900">JS</text>'),
-        # 9. Python
-        ("#3776AB", '<path d="M15.8 4c-5.2 0-4.9 2.3-4.9 2.3v2.4h5v.7H8.9S5.5 9 5.5 14.3s3 5.1 3 5.1h1.8v-2.5s-.1-3 2.9-3h5.1s2.8 0 2.8-2.7V6.8S21.5 4 15.8 4zm-2.8 1.6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" fill="#3776AB"/><path d="M16.2 28c5.2 0 4.9-2.3 4.9-2.3v-2.4h-5v-.7h7s3.4.4 3.4-4.9-3-5.1-3-5.1h-1.8v2.5s.1 3-2.9 3h-5.1s-2.8 0-2.8 2.7v4.4S10.5 28 16.2 28zm2.8-1.6a1 1 0 1 1 0-2 1 1 0 0 1 0 2z" fill="#FFD43B"/>'),
-        # 10. SQL / Database
-        ("#38BDF8", '<ellipse cx="16" cy="8" rx="9.5" ry="3.5" fill="none" stroke="#38BDF8" stroke-width="2"/><path d="M6.5 8v16c0 1.9 4.3 3.5 9.5 3.5s9.5-1.6 9.5-3.5V8" fill="none" stroke="#38BDF8" stroke-width="2"/><path d="M6.5 13.5c0 1.9 4.3 3.5 9.5 3.5s9.5-1.6 9.5-3.5" fill="none" stroke="#38BDF8" stroke-width="1.8"/><path d="M6.5 19c0 1.9 4.3 3.5 9.5 3.5s9.5-1.6 9.5-3.5" fill="none" stroke="#38BDF8" stroke-width="1.8"/>'),
-        # 11. Git
-        ("#F05032", '<rect x="6.5" y="6.5" width="19" height="19" rx="3" transform="rotate(45 16 16)" fill="#F05032"/><line x1="12.5" y1="9.5" x2="19.5" y2="16.5" stroke="#FFF" stroke-width="2" stroke-linecap="round"/><line x1="16" y1="13" x2="16" y2="21.5" stroke="#FFF" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="13" r="2" fill="#FFF"/><circle cx="19.5" cy="16.5" r="2" fill="#FFF"/><circle cx="16" cy="21.5" r="2" fill="#FFF"/>'),
-        # 12. GitHub
-        ("#F0F6FC", '<path d="M16 3.2C9 3.2 3.4 8.9 3.4 16c0 5.7 3.6 10.5 8.6 12.2.6.1.9-.3.9-.6v-2.2c-3.5.8-4.2-1.5-4.2-1.5-.6-1.5-1.4-1.9-1.4-1.9-1.1-.8.1-.8.1-.8 1.3.1 1.9 1.3 1.9 1.3 1.1 2 3 1.4 3.7 1.1.1-.8.4-1.4.8-1.7-2.8-.3-5.7-1.4-5.7-6.4 0-1.4.5-2.6 1.3-3.5-.1-.3-.6-1.6.1-3.4 0 0 1.1-.4 3.5 1.3 1-.3 2.1-.4 3.2-.4s2.2.1 3.2.4c2.4-1.7 3.5-1.3 3.5-1.3.7 1.8.2 3.1.1 3.4.8.9 1.3 2.1 1.3 3.5 0 5-2.9 6.1-5.8 6.4.5.4.9 1.2.9 2.4v3.5c0 .3.2.7.9.6 5-1.7 8.6-6.5 8.6-12.2 0-7.1-5.6-12.8-12.6-12.8z" fill="#F0F6FC"/>'),
-        # 13. Vercel
-        ("#FFFFFF", '<polygon points="16,5 28,26 4,26" fill="#FFFFFF"/>'),
-        # 14. Docker
-        ("#2496ED", '<rect x="13" y="8" width="3.5" height="3.2" fill="#2496ED"/><rect x="17.2" y="8" width="3.5" height="3.2" fill="#2496ED"/><rect x="8.8" y="12" width="3.5" height="3.2" fill="#2496ED"/><rect x="13" y="12" width="3.5" height="3.2" fill="#2496ED"/><rect x="17.2" y="12" width="3.5" height="3.2" fill="#2496ED"/><path d="M4.5 16.5h20.5c1.5 0 2.5-.6 3.2-1.5.5 1.2.4 3-.8 4.6-1.8 2.4-4.6 3.9-9.4 3.9-6.2 0-11-3.1-13.5-7z" fill="#2496ED"/>'),
-        # 15. Figma
-        ("#A259FF", '<path d="M12.5 4h3.5v7.5h-3.5a3.75 3.75 0 1 1 0-7.5z" fill="#F24E1E"/><path d="M16 4h3.5a3.75 3.75 0 1 1 0 7.5H16V4z" fill="#FF7262"/><path d="M16 15.25a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 1 1-7.5 0z" fill="#1ABCFE"/><path d="M8.75 15.25A3.75 3.75 0 0 1 12.5 11.5H16v7.5h-3.5a3.75 3.75 0 0 1-3.75-3.75z" fill="#A259FF"/><path d="M8.75 22.75A3.75 3.75 0 0 1 12.5 19H16v3.75a3.75 3.75 0 1 1-7.25 0z" fill="#0ACF83"/>'),
-    ]
+def _load_icon_cache() -> dict[str, dict[str, str]]:
+    cache_path = ASSETS / "icons-cache.json"
+    if cache_path.exists():
+        return json.loads(cache_path.read_text(encoding="utf-8"))
+    return {}
+
+
+def _custom_badge(label: str, bg: str, fg: str = "#FFFFFF", font_size: int = 12) -> str:
+    return (
+        f'<rect x="1" y="1" width="22" height="22" rx="5" fill="{bg}"/>'
+        f'<text x="12" y="16" text-anchor="middle" fill="{fg}" '
+        f'font-family="\'Segoe UI\', \'Arial Black\', sans-serif" font-size="{font_size}" font-weight="800">{_esc(label)}</text>'
+    )
+
+
+def _icon_svg(key: str, cache: dict[str, dict[str, str]], size: float) -> str:
+    """Returns SVG markup scaled to `size x size` at (0,0) for a Simple Icon slug or custom key."""
+    custom: dict[str, str] = {
+        "ps": _custom_badge("Ps", "#001E36", "#31A8FF", 11),
+        "ai": _custom_badge("Ai", "#330000", "#FF9A00", 11),
+        "id": _custom_badge("Id", "#49021F", "#FF3366", 11),
+        "pr": _custom_badge("Pr", "#00005B", "#9999FF", 11),
+        "ae": _custom_badge("Ae", "#00005B", "#9999FF", 11),
+        "capcut": '<rect x="2" y="2" width="20" height="20" rx="5" fill="#FFFFFF"/><path d="M7 8l10 8M17 8l-10 8" stroke="#09090B" stroke-width="2.4" stroke-linecap="round"/>',
+        "word": _custom_badge("W", "#185ABD", "#FFFFFF", 12),
+        "excel": _custom_badge("X", "#107C41", "#FFFFFF", 12),
+        "ppt": _custom_badge("P", "#C43E1C", "#FFFFFF", 12),
+        "outlook": _custom_badge("O", "#0078D4", "#FFFFFF", 12),
+        "access": _custom_badge("A", "#A4373A", "#FFFFFF", 12),
+        "powerbi": '<rect x="4" y="12" width="4" height="9" rx="1" fill="#F2C811"/><rect x="10" y="8" width="4" height="13" rx="1" fill="#F2C811"/><rect x="16" y="4" width="4" height="17" rx="1" fill="#F2C811"/>',
+        "matplotlib": '<circle cx="12" cy="12" r="9.5" fill="none" stroke="#93C5FD" stroke-width="1.6"/><path d="M12 12 L19 7 A8.5 8.5 0 0 1 20 14 Z" fill="#F97316"/><path d="M12 12 L10 4 A8.5 8.5 0 0 1 18 6 Z" fill="#38BDF8"/><path d="M12 12 L5 16 A8.5 8.5 0 0 1 9 4.5 Z" fill="#4ADE80"/>',
+        "notebooklm": '<rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="#E2E8F0" stroke-width="1.8"/><path d="M7 15c1.5-4 8.5-4 10 0M9 11c1-2.5 5-2.5 6 0" fill="none" stroke="#C8FF00" stroke-width="1.8" stroke-linecap="round"/>',
+        "antigravity": '<polygon points="12,3 21,20 15.5,20 12,13 8.5,20 3,20" fill="#C8FF00"/>',
+    }
+    scale = size / 24.0
+    if key in custom:
+        return f'<g transform="scale({scale:.4f})">{custom[key]}</g>'
+    info = cache.get(key)
+    if info and info.get("d"):
+        col = info.get("color", "#FFFFFF")
+        return f'<g transform="scale({scale:.4f})"><path d="{info["d"]}" fill="{col}"/></g>'
+    return f'<circle cx="{size / 2:.1f}" cy="{size / 2:.1f}" r="{size / 3:.1f}" fill="#FFFFFF" fill-opacity="0.5"/>'
 
 
 def render_techstack() -> str:
-    W, H = 900, 365
-    icons = _tech_icons()
+    W, H = 900, 520
+    cache = _load_icon_cache()
 
-    # 5 cols x 3 rows grid
-    cols, rows = 5, 3
-    tile_w, tile_h = 138, 66
-    gap_x, gap_y = 18, 16
-    grid_w = cols * tile_w + (cols - 1) * gap_x  # 762
-    start_x = (W - grid_w) / 2  # 69
-    start_y = 114
+    categories = [
+        {
+            "num": "01",
+            "wm": "1",
+            "title": "Development & Engineering",
+            "g1": "#9A3412",
+            "g2": "#5C1D0C",
+            "x": 0,
+            "y": 0,
+            "w": 440,
+            "h": 288,
+            "cols": 9,
+            "tile": 38,
+            "gap": 7,
+            "icon_sz": 21,
+            "icons": [
+                "c", "cplusplus", "openjdk", "python", "javascript", "typescript",
+                "html5", "css", "react", "nextdotjs", "vite", "tailwindcss", "bootstrap",
+                "nodedotjs", "express", "flask", "mysql", "postgresql", "mongodb", "supabase", "firebase",
+                "git", "github", "gitlab", "docker", "linux", "ubuntu", "githubactions",
+                "amazonwebservices", "googlecloud", "cloudflare", "vercel", "netlify",
+                "visualstudiocode", "postman", "windowsterminal",
+            ],
+        },
+        {
+            "num": "02",
+            "wm": "2",
+            "title": "AI, Data & Automation",
+            "g1": "#B91C1C",
+            "g2": "#6B1111",
+            "x": 460,
+            "y": 0,
+            "w": 440,
+            "h": 288,
+            "cols": 9,
+            "tile": 38,
+            "gap": 7,
+            "icon_sz": 21,
+            "icons": [
+                "tensorflow", "pytorch", "scikitlearn", "opencv", "huggingface", "langchain", "openai",
+                "anthropic", "googlegemini", "notebooklm", "perplexity", "githubcopilot", "cursor", "antigravity",
+                "excel", "powerbi", "tableau", "googlesheets",
+                "pandas", "numpy", "matplotlib", "jupyter",
+                "n8n", "zapier", "make",
+            ],
+        },
+        {
+            "num": "03",
+            "wm": "3",
+            "title": "Design & Creative",
+            "g1": "#9D174D",
+            "g2": "#5B1033",
+            "x": 0,
+            "y": 306,
+            "w": 440,
+            "h": 214,
+            "cols": 7,
+            "tile": 46,
+            "gap": 10,
+            "icon_sz": 25,
+            "icons": [
+                "figma", "ps", "ai", "id", "canva", "framer",
+                "pr", "davinciresolve", "capcut", "ae", "blender", "audacity", "obsstudio",
+            ],
+        },
+        {
+            "num": "04",
+            "wm": "4",
+            "title": "Productivity & Collaboration",
+            "g1": "#6D28D9",
+            "g2": "#43188A",
+            "x": 460,
+            "y": 306,
+            "w": 440,
+            "h": 214,
+            "cols": 7,
+            "tile": 46,
+            "gap": 10,
+            "icon_sz": 25,
+            "icons": [
+                "word", "excel", "ppt", "outlook", "access",
+                "googledocs", "googlesheets", "googleslides", "googledrive", "googleforms",
+                "notion", "trello", "jira", "virtualbox",
+            ],
+        },
+    ]
 
-    tiles_svg: list[str] = []
-    for idx, (accent, icon_inner) in enumerate(icons):
-        r = idx // cols
-        c = idx % cols
-        tx = start_x + c * (tile_w + gap_x)
-        ty = start_y + r * (tile_h + gap_y)
-        ix = tx + (tile_w - 32) / 2
-        iy = ty + (tile_h - 32) / 2
-        tiles_svg.append(
-            f'<g>'
-            f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{tile_w}" height="{tile_h}" rx="10" fill="#111622" fill-opacity="0.88" stroke="{accent}" stroke-opacity="0.32" stroke-width="1.2"/>'
-            f'<g transform="translate({ix:.1f}, {iy:.1f})">{icon_inner}</g>'
-            f'</g>'
+    defs_svg: list[str] = []
+    cards_svg: list[str] = []
+
+    for idx, cat in enumerate(categories):
+        cx, cy, cw, ch = cat["x"], cat["y"], cat["w"], cat["h"]
+        defs_svg.append(
+            f'<linearGradient id="catGrad{idx}" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0%" stop-color="{cat["g1"]}"/>'
+            f'<stop offset="100%" stop-color="{cat["g2"]}"/>'
+            f'</linearGradient>'
         )
+
+        # 4-segment story progress bar at top of each card
+        seg_w = (cw - 44 - 3 * 6) / 4.0
+        bars = []
+        for s in range(4):
+            sx = cx + 22 + s * (seg_w + 6)
+            opacity = "0.95" if s <= idx else "0.28"
+            bars.append(f'<rect x="{sx:.1f}" y="{cy + 16}" width="{seg_w:.1f}" height="3.5" rx="1.75" fill="#FFFFFF" fill-opacity="{opacity}"/>')
+
+        # Logo tiles grid
+        cols = cat["cols"]
+        tile = cat["tile"]
+        gap = cat["gap"]
+        isz = cat["icon_sz"]
+        grid_w = cols * tile + (cols - 1) * gap
+        gx0 = cx + (cw - grid_w) / 2.0
+        gy0 = cy + 92
+
+        tiles = []
+        for i, key in enumerate(cat["icons"]):
+            r = i // cols
+            c = i % cols
+            tx = gx0 + c * (tile + gap)
+            ty = gy0 + r * (tile + gap)
+            ix = tx + (tile - isz) / 2.0
+            iy = ty + (tile - isz) / 2.0
+            tiles.append(
+                f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{tile}" height="{tile}" rx="8" '
+                f'fill="#09090B" fill-opacity="0.58" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>'
+                f'<g transform="translate({ix:.1f}, {iy:.1f})">{_icon_svg(key, cache, isz)}</g>'
+            )
+
+        cards_svg.append(f'''
+  <g>
+    <rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="14" fill="url(#catGrad{idx})"/>
+    <rect x="{cx + 0.5}" y="{cy + 0.5}" width="{cw - 1}" height="{ch - 1}" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.18"/>
+    <text x="{cx + cw - 20}" y="{cy + ch - 14}" text-anchor="end" fill="#FFFFFF" fill-opacity="0.11" font-family="'Arial Black', sans-serif" font-size="76" font-weight="900">{cat["wm"]}</text>
+    {"".join(bars)}
+    <text x="{cx + 22}" y="{cy + 44}" fill="#FFFFFF" fill-opacity="0.78" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="1.8">CATEGORY {cat["num"]}</text>
+    <text x="{cx + 22}" y="{cy + 70}" fill="#FFFFFF" font-family="'Segoe UI', system-ui, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.3">{_esc(cat["title"])}</text>
+    {"".join(tiles)}
+  </g>''')
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   <defs>
-    <clipPath id="techClip">
-      <rect width="{W}" height="{H}" rx="14"/>
-    </clipPath>
-    <linearGradient id="techBg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#0B0E17"/>
-      <stop offset="100%" stop-color="#070910"/>
-    </linearGradient>
-    <linearGradient id="topBeam" x1="0.5" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.34"/>
-      <stop offset="45%" stop-color="#FBBF24" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="bulbGlow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
-      <stop offset="45%" stop-color="#F59E0B" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
-    </radialGradient>
+    {"".join(defs_svg)}
   </defs>
-
-  <g clip-path="url(#techClip)">
-    <rect width="{W}" height="{H}" fill="url(#techBg)"/>
-
-    <!-- Header -->
-    <text x="69" y="42" fill="#FBBF24" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.8">// TECH ARSENAL</text>
-    <text x="69" y="74" fill="#F8FAFC" font-family="'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="800" letter-spacing="-0.6">Tools I build with</text>
-    <text x="{W - 69}" y="42" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" letter-spacing="1.6">15 TECHNOLOGIES</text>
-
-    <!-- Logo-Only 5x3 Grid -->
-    {"".join(tiles_svg)}
-
-    <!-- Top Volumetric Spotlight Cone (Always On) -->
-    <polygon points="430,36 470,36 860,365 40,365" fill="url(#topBeam)"/>
-    <circle cx="450" cy="40" r="46" fill="url(#bulbGlow)"/>
-
-    <!-- Overhead Pendant Lamp Fixture (Top Center) -->
-    <line x1="450" y1="0" x2="450" y2="20" stroke="#475569" stroke-width="2.5"/>
-    <path d="M424 36 C424 20, 476 20, 476 36 Z" fill="#1E293B" stroke="#94A3B8" stroke-opacity="0.45" stroke-width="1.2"/>
-    <circle cx="450" cy="39" r="7" fill="#FEF08A"/>
-
-    <!-- Outer Border -->
-    <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#FBBF24" stroke-opacity="0.24"/>
-  </g>
+  {"".join(cards_svg)}
 </svg>'''
 
 
