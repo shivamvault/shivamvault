@@ -21,14 +21,14 @@
 <!-- 6. Let's Connect -->
 <img src="assets/connect-header.svg" width="100%" alt="Let's Connect — @shivamvault" />
 
-<a href="https://ocdec.vercel.app"><img src="assets/connect-1.svg" width="13.5%" alt="OCDEC Website" /></a>
-<a href="mailto:shivamchaudharyaa@gmail.com"><img src="assets/connect-2.svg" width="13.5%" alt="Email" /></a>
-<a href="https://github.com/shivamvault"><img src="assets/connect-3.svg" width="13.5%" alt="GitHub" /></a>
-<a href="https://www.linkedin.com/in/ocdec/"><img src="assets/connect-4.svg" width="13.5%" alt="LinkedIn" /></a>
-<a href="https://x.com/shivam_ocdec"><img src="assets/connect-5.svg" width="13.5%" alt="X" /></a>
-<a href="https://www.instagram.com/ishivamch/"><img src="assets/connect-6.svg" width="13.5%" alt="Instagram Personal" /></a>
-<a href="https://www.instagram.com/ocdec/"><img src="assets/connect-7.svg" width="13.5%" alt="Instagram OCDEC" /></a>
+<a href="https://ocdec.vercel.app"><img src="assets/connect-1.svg" width="13.8%" alt="OCDEC Website" /></a>
+<a href="mailto:shivamchaudharyaa@gmail.com"><img src="assets/connect-2.svg" width="13.8%" alt="Email" /></a>
+<a href="https://github.com/shivamvault"><img src="assets/connect-3.svg" width="13.8%" alt="GitHub" /></a>
+<a href="https://www.linkedin.com/in/ocdec/"><img src="assets/connect-4.svg" width="13.8%" alt="LinkedIn" /></a>
+<a href="https://x.com/shivam_ocdec"><img src="assets/connect-5.svg" width="13.8%" alt="X" /></a>
+<a href="https://www.instagram.com/ishivamch/"><img src="assets/connect-6.svg" width="13.8%" alt="Instagram Personal" /></a>
+<a href="https://www.instagram.com/ocdec/"><img src="assets/connect-7.svg" width="13.8%" alt="Instagram OCDEC" /></a>
 
-<img src="assets/footer.svg" width="100%" alt="Crafted with custom SVGs" />
+<img src="assets/footer.svg" width="100%" alt="Created with love by Shivam Chaudhary" />
 
 </div>

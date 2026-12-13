@@ -1002,7 +1002,7 @@ def _icon_svg(key: str, cache: dict[str, dict[str, str]], size: float) -> str:
         "matplotlib": '<circle cx="12" cy="12" r="9.5" fill="none" stroke="#93C5FD" stroke-width="1.6"/><path d="M12 12 L19 7 A8.5 8.5 0 0 1 20 14 Z" fill="#F97316"/><path d="M12 12 L10 4 A8.5 8.5 0 0 1 18 6 Z" fill="#38BDF8"/><path d="M12 12 L5 16 A8.5 8.5 0 0 1 9 4.5 Z" fill="#4ADE80"/>',
         "notebooklm": '<rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="#E2E8F0" stroke-width="1.8"/><path d="M7 15c1.5-4 8.5-4 10 0M9 11c1-2.5 5-2.5 6 0" fill="none" stroke="#C8FF00" stroke-width="1.8" stroke-linecap="round"/>',
         "antigravity": '<polygon points="12,3 21,20 15.5,20 12,13 8.5,20 3,20" fill="#C8FF00"/>',
-        "linkedin": '<rect x="2" y="2" width="20" height="20" rx="4" fill="#0A66C2"/><path d="M7.5 10v7M7.5 7v.5M11 17v-4.2c0-1.6 1-2.5 2.3-2.5 1.3 0 2.2.9 2.2 2.5V17M11 10v7" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+        "linkedin": '<rect x="0" y="0" width="24" height="24" rx="5" fill="#0A66C2"/><path d="M6.5 9.5v8M6.5 6.2v.6M10.5 17.5v-4.6c0-1.8 1.1-2.8 2.6-2.8 1.5 0 2.4 1 2.4 2.8v4.6M10.5 9.5v8" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
     }
     scale = size / 24.0
     if key in custom:
@@ -1245,7 +1245,7 @@ def render_connect_header() -> str:
 
 
 def render_footer() -> str:
-    W, H = 900, 42
+    W, H = 900, 44
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   <defs>
     <linearGradient id="ftBg" x1="0" y1="0" x2="1" y2="0">
@@ -1256,8 +1256,8 @@ def render_footer() -> str:
   </defs>
   <rect width="{W}" height="{H}" rx="12" fill="url(#ftBg)"/>
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
-  <text x="{W / 2}" y="25" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="11" letter-spacing="1.2">
-    <tspan fill="#C8FF00">✦</tspan>  CRAFTED WITH CUSTOM SVGS  <tspan fill="#475569">·</tspan>  AUTOMATED VIA GITHUB ACTIONS  <tspan fill="#C8FF00">✦</tspan>
+  <text x="{W / 2}" y="27" text-anchor="middle" fill="#CBD5E1" font-family="'Segoe UI', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="0.4">
+    Created with <tspan fill="#FB7185" font-size="14">♥</tspan> by <tspan fill="#FFFFFF" font-weight="700">शिवम चौधरी</tspan>
   </text>
 </svg>'''
 
@@ -1274,12 +1274,13 @@ def render_connect_cards() -> list[tuple[str, str]]:
         ("connect-6.svg", "instagram", "@ishivamch",       "#FB7185", "#3B0E24", "#180610"),
         ("connect-7.svg", "instagram", "@ocdec",           "#FBBF24", "#382006", "#160C03"),
     ]
-    W, H = 122, 64
+    W, H = 124, 68
     out: list[tuple[str, str]] = []
     for idx, (fname, icon_key, label, accent, g1, g2) in enumerate(items):
-        isz = 22
+        isz = 24
         ix = (W - isz) / 2.0
         iy = 11.0
+        lbl_sz = 9.5 if len(label) > 14 else 10.5
         svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   <defs>
     <linearGradient id="cb{idx}" x1="0" y1="0" x2="1" y2="1">
@@ -1300,7 +1301,7 @@ def render_connect_cards() -> list[tuple[str, str]]:
   <rect width="{W}" height="{H}" rx="12" fill="url(#csheen{idx})"/>
   <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="{accent}" stroke-opacity="0.42"/>
   <g transform="translate({ix:.1f}, {iy:.1f})">{_icon_svg(icon_key, cache, isz)}</g>
-  <text x="{W / 2:.1f}" y="51" text-anchor="middle" fill="#F4F4F5" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10" font-weight="700">{_esc(label)}</text>
+  <text x="{W / 2:.1f}" y="53" text-anchor="middle" fill="#F4F4F5" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="{lbl_sz}" font-weight="700">{_esc(label)}</text>
 </svg>'''
         out.append((fname, svg))
     return out
